@@ -16,15 +16,23 @@
                 extend: {
                     fontFamily: {
                         telugu: ['"Noto Sans Telugu"', '"Plus Jakarta Sans"', 'sans-serif'],
-                        sans: ['"Plus Jakarta Sans"', '"Noto Sans Telugu"', 'sans-serif']
-                    },
-                    colors: {
-                        brandNavy: '#0f172a',
-                        brandCrimson: '#dc2626',
-                        brandAmber: '#f59e0b',
-                        brandEmerald: '#059669'
-                    }
-                }
+            body {
+                font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
+                background-color: #fdf2f8;
+                background-image: radial-gradient(#fbcfe8 0.65px, transparent 0.65px);
+                background-size: 16px 16px;
+                color: #1c1917;
+                overflow-x: hidden;
+                padding-bottom: 112px;
+            }
+            .flip-slide {
+                scroll-snap-align: start;
+                scroll-snap-stop: always;
+                min-height: 100%;
+                height: auto;
+                width: 100%;
+                overflow-y: auto;
+            }
             }
         };
     </script>
@@ -62,8 +70,9 @@
         .flip-slide {
             scroll-snap-align: start;
             scroll-snap-stop: always;
-            height: 100%;
             min-height: 100%;
+            height: auto;
+            width: 100%;
         }
         @keyframes pulseDot {
             0%, 100% { opacity: 1; transform: scale(1); }
@@ -154,24 +163,6 @@
 
     <!-- Main Content -->
     <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 pt-3 space-y-3">
-        <!-- Search & Reset Row -->
-        <div class="flex items-center gap-2">
-            <div class="relative flex-1">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-sm">🔍</span>
-                <input
-                    id="searchInput"
-                    type="text"
-                    oninput="handleSearchInput(event)"
-                    placeholder="జిల్లా, మండలం, గ్రామం లేదా వార్త వెతకండి..."
-                    class="w-full pl-9 pr-8 py-2 rounded-xl classic-paper text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-pink-700"
-                />
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-900 text-xs font-bold">✕</button>
-            </div>
-            <button onclick="resetAllFilters()" class="px-3 py-2 rounded-xl classic-paper hover:bg-pink-50 text-xs font-extrabold text-stone-800 shrink-0">
-                🔄 అన్నీ
-            </button>
-        </div>
-
         <!-- Districts & Mandals Panel -->
         <div class="classic-paper rounded-2xl p-2.5 space-y-2">
             <div class="flex items-center justify-between px-1">
@@ -198,13 +189,13 @@
     </main>
 
     <!-- Bottom Floating Center "+ వార్త రాయండి" Button -->
-    <div class="fixed bottom-4 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
+    <div class="fixed bottom-3.5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
         <button
             id="floatingWriteBtn"
             onclick="openPostModal()"
-            class="pointer-events-auto inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-pink-700 via-pink-600 to-rose-500 hover:brightness-105 active:scale-95 text-white font-extrabold text-sm shadow-xl border-2 border-pink-200 transition"
+            class="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-pink-700 to-rose-600 hover:from-pink-800 hover:to-rose-700 active:scale-95 text-white font-bold text-xs shadow-lg border border-pink-200/80 backdrop-blur-xs transition"
         >
-            <span class="w-6 h-6 rounded-full bg-pink-100 text-pink-900 flex items-center justify-center text-base font-black leading-none">+</span>
+            <span class="w-4 h-4 rounded-full bg-white text-pink-700 flex items-center justify-center text-xs font-black leading-none">+</span>
             <span>వార్త రాయండి</span>
         </button>
     </div>
@@ -969,14 +960,17 @@
 
         function handleSearchInput(e) {
             searchQuery = (e.target.value || "").trim().toLowerCase();
-            document.getElementById("clearSearchBtn").classList.toggle("hidden", !searchQuery);
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (clearBtn) clearBtn.classList.toggle("hidden", !searchQuery);
             renderNewsFeed();
         }
 
         function clearSearch() {
-            document.getElementById("searchInput").value = "";
+            const input = document.getElementById("searchInput");
+            if (input) input.value = "";
             searchQuery = "";
-            document.getElementById("clearSearchBtn").classList.add("hidden");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (clearBtn) clearBtn.classList.add("hidden");
             renderNewsFeed();
         }
 
@@ -984,8 +978,10 @@
             selectedDistrict = "";
             selectedMandal = "";
             searchQuery = "";
-            document.getElementById("searchInput").value = "";
-            document.getElementById("clearSearchBtn").classList.add("hidden");
+            const input = document.getElementById("searchInput");
+            if (input) input.value = "";
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (clearBtn) clearBtn.classList.add("hidden");
             initDistrictsAndMandals();
             renderNewsFeed();
             showToast("అన్ని ఫిల్టర్లు రీసెట్ అయ్యాయి!");
@@ -1749,80 +1745,92 @@
             return parts.length ? parts.join(" • ") : "తెలంగాణ";
         }
 
-        function buildAdminControlsHTML(article) {
-            if (!isAdminMode) return "";
-            const approveBtn = article.status !== "published"
-                ? `<button onclick="approveNews('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">✅ Approve</button>`
-                : "";
-            return `
-                <div class="pt-2 mt-1 border-t border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${article.status === 'published' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">Status: ${escapeHTML(article.status)}</span>
-                    <div class="flex items-center gap-1.5">
-                        ${approveBtn}
-                        <button onclick="editNewsById('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold">✏️ Edit</button>
-                        <button onclick="deleteNews('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">🗑️ Delete</button>
-                    </div>
-                </div>
-            `;
-        }
-
         function buildArticleTagsHTML(article) {
             const tags = [];
             if (article.isBreaking) tags.push(`<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold">#బ్రేకింగ్</span>`);
             if (article.isTrending) tags.push(`<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">#ట్రెండింగ్</span>`);
             if (article.category) tags.push(`<span class="px-2 py-0.5 rounded-md bg-pink-100 text-pink-900 border border-pink-200 text-[10px] font-bold">#${escapeHTML(article.category)}</span>`);
             if (article.district) tags.push(`<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-800 border border-stone-200 text-[10px] font-bold">#${escapeHTML(article.district)}</span>`);
-            if (article.mandal) tags.push(`<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-800 border border-stone-200 text-[10px] font-bold">#${escapeHTML(article.mandal)}</span>`);
-            return `<div class="flex flex-wrap items-center gap-1">${tags.join("")}</div>`;
+            if (!article.isTrending && article.mandal) {
+                tags.push(`<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-800 border border-stone-200 text-[10px] font-bold">#${escapeHTML(article.mandal)}</span>`);
+            }
+            if (!tags.length) return "";
+            return `<div class="flex flex-wrap items-center gap-1.5">${tags.join("")}</div>`;
         }
 
         function buildInlineEngagementHTML(article) {
-            const hasLiked = likedArticleIds.has(article.id);
-            const hasUnliked = unlikedArticleIds.has(article.id);
+            const id = article.id;
+            const hasLiked = likedArticleIds.has(id);
+            const hasUnliked = unlikedArticleIds.has(id);
             const comments = Array.isArray(article.comments) ? article.comments : [];
             const sharesCount = article.shares || 0;
 
             const commentsListHTML = comments.length
                 ? comments.map((c) => `
-                    <div class="p-2 rounded-lg bg-pink-50/70 border border-pink-100 text-xs">
-                        <div class="flex items-center justify-between font-bold text-stone-800 text-[11px]">
-                            <span>${escapeHTML(c.name || "పాఠకుడు")}</span>
-                            <span class="text-stone-400 font-normal">${escapeHTML(c.time || "")}</span>
+                    <div class="bg-white/90 border border-pink-200 rounded-xl px-2.5 py-1.5 text-xs">
+                        <div class="flex items-center justify-between text-[10px] text-stone-500 font-bold">
+                            <span class="text-pink-900">${escapeHTML(c.name || "పాఠకుడు")}</span>
+                            <span>${escapeHTML(c.time || "")}</span>
                         </div>
-                        <p class="text-stone-800 mt-0.5">${escapeHTML(c.text)}</p>
+                        <p class="text-stone-800 mt-0.5">${escapeHTML(c.text || "")}</p>
                     </div>
                 `).join("")
-                : `<p class="text-[11px] text-stone-400">ఇంకా అభిప్రాయాలు లేవు. క్రింద రాయండి.</p>`;
+                : `<p class="text-[11px] text-stone-500 italic">ఇంకా అభిప్రాయాలు లేవు. మొదటి అభిప్రాయం రాయండి!</p>`;
 
             return `
-                <div class="pt-2.5 mt-2 border-t border-pink-200 space-y-2 text-xs">
-                    <div class="flex items-center justify-between text-[11px] text-stone-600 font-bold">
+                <div class="pt-3 mt-3 border-t-2 border-pink-300 bg-pink-50/95 px-3.5 py-3 rounded-2xl space-y-2.5 text-xs shrink-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-stone-700 font-bold">
                         <span>✍️ ${escapeHTML(article.author)} • 🕒 ${escapeHTML(article.timestamp || "")}</span>
                         <span>👁️ ${article.views || 0} వ్యూస్ • 📤 ${sharesCount} షేర్స్</span>
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-1.5">
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="toggleSingleLike('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg font-extrabold transition ${hasLiked ? 'bg-pink-700 text-white border border-pink-800' : 'bg-pink-50 text-stone-800 border border-pink-200 hover:bg-pink-100'}">
-                                👍 ${article.likes || 0}
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="toggleSingleLike('${escapeJS(id)}')" aria-label="Like" class="px-3 py-1.5 rounded-xl font-extrabold shadow-2xs transition flex items-center gap-1 ${hasLiked ? 'bg-pink-700 text-white border border-pink-900' : 'bg-white text-stone-950 border border-pink-300 hover:bg-pink-100'}">
+                                <span>👍</span>
+                                <span>Like</span>
+                                <span>${article.likes || 0}</span>
                             </button>
-                            <button onclick="toggleSingleUnlike('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg font-extrabold transition ${hasUnliked ? 'bg-stone-800 text-white border border-stone-900' : 'bg-pink-50 text-stone-800 border border-pink-200 hover:bg-pink-100'}">
-                                👎 ${article.unlikes || 0}
+                            <button type="button" onclick="toggleSingleUnlike('${escapeJS(id)}')" aria-label="Unlike" class="px-3 py-1.5 rounded-xl font-extrabold shadow-2xs transition flex items-center gap-1 ${hasUnliked ? 'bg-stone-900 text-amber-300 border border-stone-950' : 'bg-white text-stone-950 border border-pink-300 hover:bg-pink-100'}">
+                                <span>👎</span>
+                                <span>Unlike</span>
+                                <span>${article.unlikes || 0}</span>
                             </button>
-                            <button onclick="toggleInlineCommentsBox('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 text-stone-800 border border-pink-200 font-bold">
-                                💬 ${comments.length}
+                            <button type="button" onclick="toggleInlineCommentsBox('${escapeJS(id)}')" aria-label="Comment" class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-stone-950 border border-pink-300 shadow-2xs font-extrabold flex items-center gap-1">
+                                <span>💬</span>
+                                <span>Comment</span>
+                                <span>${comments.length}</span>
                             </button>
                         </div>
-                        <button onclick="shareFullNewsPoster('${escapeJS(article.id)}')" class="px-3 py-1.5 rounded-lg bg-pink-700 hover:bg-pink-800 text-white font-extrabold">
-                            📤 షేర్ (${sharesCount})
+                        <button type="button" onclick="shareFullNewsPoster('${escapeJS(id)}')" aria-label="Share" class="px-3.5 py-1.5 rounded-xl bg-pink-700 hover:bg-pink-800 text-white shadow-xs font-extrabold flex items-center gap-1">
+                            <span>📤</span>
+                            <span>Share</span>
+                            <span>(${sharesCount})</span>
                         </button>
                     </div>
-                    <div id="inlineComments_${escapeJS(article.id)}" class="hidden pt-2 border-t border-pink-100 space-y-2">
-                        <form onsubmit="handleInlineCommentSubmit(event, '${escapeJS(article.id)}')" class="flex gap-1.5">
-                            <input id="inlineCommentName_${escapeJS(article.id)}" type="text" placeholder="పేరు" class="w-24 px-2.5 py-1.5 rounded-lg border border-pink-200 bg-white text-xs" />
-                            <input id="inlineCommentText_${escapeJS(article.id)}" type="text" placeholder="అభిప్రాయం రాయండి..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-pink-200 bg-white text-xs" />
+                    <div id="inlineComments_${escapeJS(id)}" class="hidden pt-2 border-t border-pink-200 space-y-2">
+                        <form onsubmit="handleInlineCommentSubmit(event, '${escapeJS(id)}')" class="flex gap-1.5">
+                            <input id="inlineCommentName_${escapeJS(id)}" type="text" placeholder="పేరు" class="w-24 px-2.5 py-1.5 rounded-lg border border-pink-300 bg-white text-xs" />
+                            <input id="inlineCommentText_${escapeJS(id)}" type="text" placeholder="అభిప్రాయం రాయండి..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-pink-300 bg-white text-xs" />
                             <button type="submit" class="px-3 py-1.5 rounded-lg bg-pink-700 text-white text-xs font-bold shrink-0">పంపు</button>
                         </form>
                         <div class="space-y-1.5 max-h-36 overflow-y-auto">${commentsListHTML}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildAdminControlsHTML(article) {
+            if (!isAdminMode) return "";
+            const approveBtn = article.status !== "published"
+                ? `<button onclick="approveNews('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">✅ Approve</button>`
+                : "";
+            return `
+                <div class="pt-2.5 mt-2 border-t border-pink-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-stone-600">🛡️ Admin: ${escapeHTML(article.status || "published")}</span>
+                    <div class="flex items-center gap-1.5">
+                        ${approveBtn}
+                        <button onclick="editNewsById('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold">✏️ Edit</button>
+                        <button onclick="deleteNews('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">🗑️ Delete</button>
                     </div>
                 </div>
             `;
@@ -1837,8 +1845,8 @@
                 : "";
 
             return `
-                <article class="flip-slide h-full classic-paper rounded-2xl p-4 flex flex-col justify-between">
-                    <div class="space-y-2 overflow-y-auto no-scrollbar pr-0.5">
+                <article class="flip-slide classic-paper rounded-2xl p-4 pb-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-2 pr-0.5">
                         <div class="flex items-center justify-between gap-2 border-b border-pink-200 pb-1.5">
                             <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md ${article.isTrending ? 'bg-amber-200 text-stone-950 border border-amber-400' : 'bg-pink-100 text-pink-900 border border-pink-200'}">${escapeHTML(locText)}</span>
                             <span class="text-[11px] font-bold text-stone-500">${index + 1} / ${total}</span>
@@ -1922,13 +1930,13 @@
             if (feedViewMode === "flip") {
                 const slidesHTML = filtered.map((art, idx) => buildFlipCardHTML(art, idx, filtered.length)).join("");
                 container.innerHTML = `
-                    <div class="relative">
-                        <div id="flipDeckContainer" class="flip-deck h-[72vh] min-h-[480px] max-h-[680px] overflow-y-auto no-scrollbar pr-9 space-y-3">
+                    <div class="relative w-full">
+                        <div id="flipDeckContainer" class="flip-deck h-[calc(100vh-235px)] min-h-[540px] max-h-[820px] w-full overflow-y-auto no-scrollbar space-y-3">
                             ${slidesHTML}
                         </div>
-                        <div class="absolute right-0.5 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-20">
-                            <button onclick="stepFlipPage(-1)" title="మునుపటి వార్త" class="w-8 h-8 rounded-full bg-pink-700 hover:bg-pink-800 text-white text-xs font-black shadow-md flex items-center justify-center">▲</button>
-                            <button onclick="stepFlipPage(1)" title="తదుపరి వార్త" class="w-8 h-8 rounded-full bg-pink-700 hover:bg-pink-800 text-white text-xs font-black shadow-md flex items-center justify-center">▼</button>
+                        <div class="absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 z-20 bg-white/85 backdrop-blur-xs p-1 rounded-full border border-pink-200 shadow-sm">
+                            <button onclick="stepFlipPage(-1)" title="మునుపటి వార్త" class="w-6 h-6 rounded-full bg-pink-700 hover:bg-pink-800 active:scale-90 text-white text-[10px] font-black flex items-center justify-center transition">▲</button>
+                            <button onclick="stepFlipPage(1)" title="తదుపరి వార్త" class="w-6 h-6 rounded-full bg-pink-700 hover:bg-pink-800 active:scale-90 text-white text-[10px] font-black flex items-center justify-center transition">▼</button>
                         </div>
                     </div>
                 `;
