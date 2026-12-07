@@ -138,8 +138,92 @@
         <!-- Dynamic Top Ad Banner rendered here -->
     </section>
 
+    <!-- Breaking News Live Ticker -->
+    <div id="breakingTickerBar" class="max-w-6xl mx-auto px-4 pt-3 hidden">
+        <div class="bg-red-600 text-white rounded-2xl px-3.5 py-2 shadow-md flex items-center gap-3 overflow-hidden">
+            <span class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg uppercase tracking-wider shrink-0 flex items-center gap-1 animate-pulse">
+                <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i> బ్రేకింగ్ న్యూస్
+            </span>
+            <p id="breakingTickerText" class="text-xs sm:text-sm font-bold truncate cursor-pointer hover:underline" onclick="openBreakingArticle()"></p>
+        </div>
+    </div>
+
     <!-- Main Content Area -->
     <main class="max-w-6xl mx-auto px-4 py-5">
+        <!-- Special News Mode Tabs: All, Breaking News, Trending, District-wise, Mandal-wise -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
+            <button onclick="setNewsScope('ALL')" id="scope_ALL" class="scope-btn flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-amber-400"></i>
+                <span>అన్ని వార్తలు</span>
+            </button>
+            <button onclick="setNewsScope('BREAKING')" id="scope_BREAKING" class="scope-btn flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-red-600 border border-red-200 hover:bg-red-50 transition">
+                <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+                <span>బ్రేకింగ్ న్యూస్</span>
+            </button>
+            <button onclick="setNewsScope('TRENDING')" id="scope_TRENDING" class="scope-btn flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-orange-600 border border-orange-200 hover:bg-orange-50 transition">
+                <i data-lucide="flame" class="w-4 h-4 fill-current"></i>
+                <span>ట్రెండింగ్</span>
+            </button>
+            <button onclick="setNewsScope('DISTRICT')" id="scope_DISTRICT" class="scope-btn flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-pink-700 border border-pink-200 hover:bg-pink-50 transition">
+                <i data-lucide="map" class="w-4 h-4"></i>
+                <span>జిల్లా వారీగా</span>
+            </button>
+            <button onclick="setNewsScope('MANDAL')" id="scope_MANDAL" class="scope-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+                <span>మండల వారీగా</span>
+            </button>
+        </div>
+
+        <!-- District / Mandal Quick Spotlight Strip (Shown when District or Mandal tab is active) -->
+        <div id="scopeHighlightBanner" class="hidden mb-4 bg-gradient-to-r from-pink-50 to-indigo-50 border border-pink-200 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+                <i data-lucide="compass" class="w-4 h-4 text-pink-600 shrink-0"></i>
+                <span id="scopeHighlightText">జిల్లా వారీగా వార్తలు చూస్తున్నారు</span>
+            </div>
+            <button onclick="document.getElementById('filterDistrict').focus()" class="text-xs font-extrabold text-pink-700 bg-white px-3 py-1.5 rounded-xl border border-pink-200 shadow-sm hover:bg-pink-50">
+                ప్రాంతం మార్చండి ↑
+            </button>
+        </div>
+
+        <!-- Visual District & Mandal Directory List (Easy Browse for Public) -->
+        <section id="districtMandalDirectory" class="mb-5 bg-white border border-slate-200/90 rounded-3xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="bg-pink-100 text-pink-700 p-1.5 rounded-lg">
+                        <i data-lucide="map-pinned" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">తెలంగాణ జిల్లాలు & మండలాలు</h2>
+                        <p class="text-[11px] text-slate-500">పైన జిల్లా నొక్కి, క్రింద మీ మండలం ఎంచుకోండి</p>
+                    </div>
+                </div>
+                <button onclick="toggleDirectoryCollapse()" id="directoryToggleBtn" class="text-xs font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-xl transition shrink-0">
+                    దాచు (Hide)
+                </button>
+            </div>
+
+            <div id="directoryBody" class="space-y-3">
+                <!-- Districts Row (Always Visible on Top) -->
+                <div>
+                    <p class="text-[11px] font-extrabold text-pink-700 mb-1.5 uppercase tracking-wider">📍 జిల్లాలు (Districts):</p>
+                    <div id="districtListChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        <!-- District chips injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Mandals Row (Always Visible Below Districts) -->
+                <div id="mandalListWrapper" class="pt-2.5 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <p id="mandalListHeading" class="text-[11px] font-extrabold text-indigo-700 uppercase tracking-wider">🏘️ మండలాలు (Mandals):</p>
+                        <button onclick="selectDirectoryDistrict('')" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">అన్ని జిల్లాలు</button>
+                    </div>
+                    <div id="mandalListChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Mandal chips injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Category Filter Pills -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-2">
             <button onclick="filterByCategory('ALL')" class="cat-btn active shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-600 text-white shadow-sm transition">అన్నీ</button>
@@ -232,6 +316,22 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">వార్త శీర్షిక (Headline) *</label>
                     <input type="text" id="formTitle" required placeholder="ఆకర్షణీయమైన వార్త హెడ్‌లైన్ రాయండి..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-pink-500 outline-none">
+                </div>
+
+                <!-- News Priority Tags: Breaking News & Trending -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2 rounded-xl bg-white border border-red-200 hover:bg-red-50 transition">
+                        <input type="checkbox" id="formIsBreaking" class="w-4 h-4 accent-red-600 rounded">
+                        <span class="text-xs font-extrabold text-red-600 flex items-center gap-1">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i> బ్రేకింగ్ న్యూస్ (Breaking)
+                        </span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2 rounded-xl bg-white border border-orange-200 hover:bg-orange-50 transition">
+                        <input type="checkbox" id="formIsTrending" class="w-4 h-4 accent-orange-600 rounded">
+                        <span class="text-xs font-extrabold text-orange-600 flex items-center gap-1">
+                            <i data-lucide="flame" class="w-3.5 h-3.5 fill-current"></i> ట్రెండింగ్ న్యూస్ (Trending)
+                        </span>
+                    </label>
                 </div>
 
                 <!-- Full Description -->
@@ -1080,6 +1180,8 @@
         let isAdminMode = false;
         let adminTab = 'pending'; // 'pending' | 'published'
         let selectedCategory = 'ALL';
+        let selectedNewsScope = 'ALL'; // 'ALL' | 'BREAKING' | 'TRENDING' | 'DISTRICT' | 'MANDAL'
+        let latestBreakingId = null;
         let currentArticleId = null;
         let currentShareId = null;
         let tempMediaData = null; // { type: 'image' | 'video', url: string }
@@ -1133,25 +1235,135 @@
             setupMobilePWAManifest();
             lucide.createIcons();
             populateDistrictDropdowns();
+            renderDirectoryChips();
             updateAdminCounts();
             renderTopAds();
             renderNewsFeed();
         };
 
-        function populateDistrictDropdowns() {
-            const filterDist = document.getElementById('filterDistrict');
-            const formDist = document.getElementById('formDistrict');
-            const adDist = document.getElementById('adDistrict');
-            const districts = Object.keys(telanganaLocations);
+        // ==================== DISTRICT & MANDAL VISUAL DIRECTORY FOR PUBLIC ====================
+        let isDirectoryExpanded = true;
 
-            districts.forEach(dist => {
-                filterDist.add(new Option(dist, dist));
-                formDist.add(new Option(dist, dist));
-                if (adDist) adDist.add(new Option(dist, dist));
-            });
+        function toggleDirectoryCollapse() {
+            isDirectoryExpanded = !isDirectoryExpanded;
+            const body = document.getElementById('directoryBody');
+            const btn = document.getElementById('directoryToggleBtn');
+            if (isDirectoryExpanded) {
+                body.classList.remove('hidden');
+                btn.textContent = 'దాచు (Hide)';
+            } else {
+                body.classList.add('hidden');
+                btn.textContent = 'జాబితా చూపు (Show)';
+            }
         }
 
-        // Filter Bar Cascading Dropdowns
+        function selectDirectoryDistrict(dist) {
+            const filterDist = document.getElementById('filterDistrict');
+            filterDist.value = dist;
+            onFilterDistrictChange();
+            renderDirectoryChips();
+        }
+
+        function selectDirectoryMandal(dist, mandal) {
+            const filterDist = document.getElementById('filterDistrict');
+            if (filterDist.value !== dist) {
+                filterDist.value = dist;
+                onFilterDistrictChange();
+            }
+            const filterMandal = document.getElementById('filterMandal');
+            filterMandal.value = mandal;
+            onFilterMandalChange();
+            renderDirectoryChips();
+        }
+
+        function renderDirectoryChips() {
+            const distContainer = document.getElementById('districtListChips');
+            const mandalContainer = document.getElementById('mandalListChips');
+            const mandalHeading = document.getElementById('mandalListHeading');
+            if (!distContainer || !mandalContainer) return;
+
+            const activeDist = document.getElementById('filterDistrict').value;
+            const activeMandal = document.getElementById('filterMandal').value;
+            const allDistricts = Object.keys(telanganaLocations);
+
+            // 1. Top Row: All Districts
+            let distHtml = `
+                <button onclick="selectDirectoryDistrict('')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${!activeDist ? 'bg-pink-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-pink-50'}">
+                    అన్ని జిల్లాలు (${allDistricts.length})
+                </button>
+            `;
+
+            allDistricts.forEach(dist => {
+                const mandals = Object.keys(telanganaLocations[dist]);
+                const isSelected = activeDist === dist;
+                const shortName = dist.split(' ')[0];
+                distHtml += `
+                    <button onclick="selectDirectoryDistrict('${dist.replace(/'/g, "\\'")}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1 ${isSelected ? 'bg-pink-600 text-white border-pink-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:border-pink-400 hover:bg-pink-50'}">
+                        <span>${shortName}</span>
+                        <span class="text-[10px] opacity-75">(${mandals.length})</span>
+                    </button>
+                `;
+            });
+            distContainer.innerHTML = distHtml;
+
+            // 2. Bottom Row: Mandals (Always visible below districts)
+            if (activeDist && telanganaLocations[activeDist]) {
+                const mandals = Object.keys(telanganaLocations[activeDist]);
+                mandalHeading.textContent = `🏘️ ${activeDist.split(' ')[0]} జిల్లా మండలాలు (${mandals.length}):`;
+
+                let mandalHtml = `
+                    <button onclick="selectDirectoryMandal('${activeDist.replace(/'/g, "\\'")}', '')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${!activeMandal ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}">
+                        అన్ని మండలాలు
+                    </button>
+                `;
+
+                mandals.forEach(m => {
+                    const isMandalSelected = activeMandal === m;
+                    const shortMandal = m.split(' ')[0];
+                    mandalHtml += `
+                        <button onclick="selectDirectoryMandal('${activeDist.replace(/'/g, "\\'")}', '${m.replace(/'/g, "\\'")}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${isMandalSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50'}">
+                            ${shortMandal}
+                        </button>
+                    `;
+                });
+                mandalContainer.innerHTML = mandalHtml;
+            } else {
+                // Show all mandals across Telangana when no specific district is chosen
+                let allMandalsCount = 0;
+                let allMandalHtml = `
+                    <button onclick="selectDirectoryDistrict('')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm">
+                        అన్ని మండలాలు
+                    </button>
+                `;
+
+                allDistricts.forEach(dist => {
+                    Object.keys(telanganaLocations[dist]).forEach(m => {
+                        allMandalsCount++;
+                        const shortMandal = m.split(' ')[0];
+                        allMandalHtml += `
+                            <button onclick="selectDirectoryMandal('${dist.replace(/'/g, "\\'")}', '${m.replace(/'/g, "\\'")}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 transition">
+                                ${shortMandal}
+                            </button>
+                        `;
+                    });
+                });
+                mandalHeading.textContent = `🏘️ తెలంగాణ మండలాలు (${allMandalsCount}):`;
+                mandalContainer.innerHTML = allMandalHtml;
+            }
+        }
+
+        function updateBreakingTicker() {
+            const tickerBar = document.getElementById('breakingTickerBar');
+        function resetFilters() {
+            document.getElementById('filterDistrict').value = '';
+            document.getElementById('filterMandal').innerHTML = '<option value="">అన్ని మండలాలు (Mandals)</option>';
+            document.getElementById('filterMandal').disabled = true;
+            document.getElementById('filterVillage').innerHTML = '<option value="">అన్ని గ్రామాలు (Villages)</option>';
+            document.getElementById('filterVillage').disabled = true;
+            renderDirectoryChips();
+            setNewsScope('ALL');
+            filterByCategory('ALL');
+        }
         function onFilterDistrictChange() {
             const dist = document.getElementById('filterDistrict').value;
             const mandalSelect = document.getElementById('filterMandal');
@@ -1169,6 +1381,7 @@
             } else {
                 mandalSelect.disabled = true;
             }
+            renderDirectoryChips();
             renderTopAds();
             renderNewsFeed();
         }
@@ -1193,27 +1406,7 @@
             } else {
                 villageSelect.disabled = true;
             }
-            renderNewsFeed();
-        }
-
-        function resetFilters() {
-            document.getElementById('filterDistrict').value = '';
-            document.getElementById('filterMandal').innerHTML = '<option value="">అన్ని మండలాలు (Mandals)</option>';
-            document.getElementById('filterMandal').disabled = true;
-            document.getElementById('filterVillage').innerHTML = '<option value="">అన్ని గ్రామాలు (Villages)</option>';
-            document.getElementById('filterVillage').disabled = true;
-            filterByCategory('ALL');
-        }
-
-        function filterByCategory(cat) {
-            selectedCategory = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                if ((cat === 'ALL' && btn.textContent.trim() === 'అన్నీ') || btn.textContent.includes(cat)) {
-                    btn.className = 'cat-btn active shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-600 text-white shadow-sm transition';
-                } else {
-                    btn.className = 'cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition';
-                }
-            });
+            renderDirectoryChips();
             renderNewsFeed();
         }
 
@@ -1247,12 +1440,24 @@
 
         // ==================== 4. RENDER NEWS FEED ====================
         function renderNewsFeed() {
+            updateBreakingTicker();
             const grid = document.getElementById('newsGrid');
             const emptyState = document.getElementById('emptyState');
 
             const fDist = document.getElementById('filterDistrict').value;
             const fMandal = document.getElementById('filterMandal').value;
             const fVillage = document.getElementById('filterVillage').value;
+
+            // Update scope highlight banner text dynamically if District/Mandal selected
+            if (selectedNewsScope === 'DISTRICT') {
+                document.getElementById('scopeHighlightText').textContent = fDist
+                    ? `📍 ${fDist} జిల్లా ప్రత్యేక వార్తలు`
+                    : `📍 జిల్లా వారీగా వార్తలు — పైన ఉన్న డ్రాప్‌డౌన్ నుండి మీ జిల్లాను ఎంచుకోండి`;
+            } else if (selectedNewsScope === 'MANDAL') {
+                document.getElementById('scopeHighlightText').textContent = fMandal
+                    ? `🏘️ ${fMandal} మండల ప్రత్యేక వార్తలు`
+                    : `🏘️ మండల వారీగా వార్తలు — పైన మీ జిల్లా & మండలం ఎంచుకోండి`;
+            }
 
             // Filter logic
             let filtered = newsArticles.filter(article => {
@@ -1263,6 +1468,11 @@
                     if (article.status !== 'published') return false;
                 }
 
+                if (selectedNewsScope === 'BREAKING' && !article.isBreaking) return false;
+                if (selectedNewsScope === 'TRENDING' && !(article.isTrending || article.views >= 10 || article.likes >= 3)) return false;
+                if (selectedNewsScope === 'DISTRICT' && fDist && article.district !== fDist) return false;
+                if (selectedNewsScope === 'MANDAL' && fMandal && article.mandal !== fMandal) return false;
+
                 if (fDist && article.district !== fDist) return false;
                 if (fMandal && article.mandal !== fMandal) return false;
                 if (fVillage && article.village !== fVillage) return false;
@@ -1270,6 +1480,11 @@
 
                 return true;
             });
+
+            // Sort Trending by engagement (views + likes)
+            if (selectedNewsScope === 'TRENDING') {
+                filtered.sort((a, b) => (b.views + b.likes * 3) - (a.views + a.likes * 3));
+            }
 
             grid.innerHTML = '';
 
@@ -1465,6 +1680,14 @@
             const shortDist = article.district.split(' ')[0];
             const shortMandal = article.mandal.split(' ')[0];
 
+            // Priority badges (Breaking / Trending)
+            const priorityBadgesHtml = `
+                <div class="absolute bottom-2.5 left-3 flex items-center gap-1.5">
+                    ${article.isBreaking ? `<span class="bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3 fill-current"></i> BREAKING</span>` : ''}
+                    ${(article.isTrending || article.views >= 10) ? `<span class="bg-orange-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1"><i data-lucide="flame" class="w-3 h-3 fill-current"></i> TRENDING</span>` : ''}
+                </div>
+            `;
+
             // Media HTML
             let mediaHtml = '';
             if (article.mediaType === 'video' && article.mediaUrl) {
@@ -1479,6 +1702,7 @@
                         <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
                             <i data-lucide="video" class="w-3 h-3 text-amber-400"></i> వీడియో
                         </span>
+                        ${priorityBadgesHtml}
                     </div>
                 `;
             } else {
@@ -1490,6 +1714,7 @@
                             ${article.category}
                         </span>
                         ${article.status === 'pending' ? `<span class="absolute top-3 right-3 bg-amber-400 text-slate-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">Pending Approval</span>` : ''}
+                        ${priorityBadgesHtml}
                     </div>
                 `;
             }
@@ -1613,6 +1838,8 @@
             document.getElementById('formAuthor').value = article.author;
             document.getElementById('formTitle').value = article.title;
             document.getElementById('formContent').value = article.content;
+            document.getElementById('formIsBreaking').checked = !!article.isBreaking;
+            document.getElementById('formIsTrending').checked = !!article.isTrending;
 
             tempMediaData = article.mediaUrl ? { type: article.mediaType, url: article.mediaUrl } : null;
             renderMediaPreviewBox();
@@ -1686,6 +1913,8 @@
             const author = document.getElementById('formAuthor').value.trim();
             const title = document.getElementById('formTitle').value.trim();
             const content = document.getElementById('formContent').value.trim();
+            const isBreaking = document.getElementById('formIsBreaking').checked;
+            const isTrending = document.getElementById('formIsTrending').checked;
 
             if (editId) {
                 // Update existing article
@@ -1700,6 +1929,8 @@
                         author,
                         title,
                         content,
+                        isBreaking,
+                        isTrending,
                         mediaType: tempMediaData ? tempMediaData.type : newsArticles[idx].mediaType,
                         mediaUrl: tempMediaData ? tempMediaData.url : newsArticles[idx].mediaUrl
                     };
@@ -1716,6 +1947,8 @@
                     category,
                     title,
                     content,
+                    isBreaking,
+                    isTrending,
                     author,
                     timestamp: "ఇప్పుడే",
                     mediaType: tempMediaData ? tempMediaData.type : "image",
