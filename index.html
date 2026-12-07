@@ -3,30 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#b91c1c" />
+  <meta name="theme-color" content="#991b1b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="తెలంగాణ Spotlight" />
-  <title>తెలంగాణ Spotlight — తెలంగాణ 33 జిల్లాల లోకల్ న్యూస్</title>
+  <title>తెలంగాణ Spotlight — ప్రీమియం E-Paper & Short News</title>
 
   <link rel="manifest" id="pwa-manifest" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mallanna&family=Noto+Sans+Telugu:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Ramabhadra&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Serif+Telugu:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     :root {
-      --primary: #b91c1c;
-      --primary-dark: #991b1b;
+      --primary: #991b1b;
+      --paper-bg: #faf7f0;
+      --paper-border: #e5dec9;
+      --ink: #141413;
     }
-    body {
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #18181b;
       font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
-      background-color: #f3f4f6;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+    }
+    .headline-serif {
+      font-family: 'Noto Serif Telugu', 'Noto Sans Telugu', serif;
     }
     .brand-font {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
@@ -38,6 +45,34 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* Way2News Vertical Snap Flip Container */
+    .way2-snap-feed {
+      height: calc(100dvh - 152px);
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    .way2-snap-card {
+      height: calc(100dvh - 152px);
+      min-height: calc(100dvh - 152px);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Classic E-Paper Masthead & Paper Texture */
+    .epaper-sheet {
+      background-color: #fffdf9;
+      background-image: radial-gradient(#e7e0ce 0.45px, transparent 0.45px);
+      background-size: 14px 14px;
+    }
+    .epaper-double-rule {
+      border-top: 2px solid #1c1917;
+      border-bottom: 1px solid #1c1917;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
     @keyframes marquee {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
@@ -50,31 +85,17 @@
     .animate-ticker:hover {
       animation-play-state: paused;
     }
-    .news-card {
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .news-card:active {
-      transform: scale(0.99);
-    }
-    .paper-headline {
-      font-family: 'Ramabhadra', 'Noto Sans Telugu', sans-serif;
-      letter-spacing: -0.01em;
-    }
-    .paper-body {
-      font-family: 'Noto Sans Telugu', sans-serif;
-    }
   </style>
 </head>
 <body class="text-gray-900 antialiased select-none sm:select-auto">
 
-  <div class="max-w-md mx-auto min-h-screen bg-gray-50 shadow-xl flex flex-col relative pb-20">
+  <div id="appShell" class="max-w-md mx-auto min-h-screen bg-[#f5f1e8] shadow-2xl flex flex-col relative">
 
-    <!-- Top App Header with Custom Paper Logo -->
-    <header class="sticky top-0 z-30 bg-gradient-to-r from-red-800 via-red-700 to-red-800 text-white shadow-md">
-      <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <!-- Custom Newspaper Brand Logo -->
-          <div id="headerLogoBox" class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden border border-amber-300">
+    <!-- Classic E-Paper Masthead Header -->
+    <header class="sticky top-0 z-30 bg-[#fffdf8] border-b-2 border-stone-900 shadow-sm">
+      <div class="px-3 py-2 flex items-center justify-between gap-2 bg-gradient-to-r from-red-900 via-red-800 to-red-900 text-white">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="headerLogoBox" class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow shrink-0 overflow-hidden border border-amber-300">
             <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
               <rect x="6" y="8" width="44" height="48" rx="5" fill="#fffbeb" stroke="#b91c1c" stroke-width="3"/>
               <path d="M50 16h4a4 4 0 0 1 4 4v30a6 6 0 0 1-6 6H14" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
@@ -89,124 +110,135 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none brand-font flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-base font-black tracking-tight leading-none headline-serif flex items-center gap-1.5">
               <span>తెలంగాణ</span>
-              <span class="bg-amber-400 text-red-950 text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase">Spotlight</span>
+              <span class="bg-amber-400 text-red-950 text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase brand-font">Spotlight</span>
             </h1>
-            <p class="text-[10px] text-red-100 mt-1 truncate">33 జిల్లాల లోకల్ న్యూస్ పేపర్</p>
+            <p id="epaperDateline" class="text-[10px] text-amber-200 mt-1 font-semibold truncate">డిజిటల్ దినపత్రిక • 33 జిల్లాలు</p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="installBtn" onclick="installPWA()" class="hidden bg-amber-400 hover:bg-amber-300 text-red-950 text-[11px] font-bold px-2 py-1.5 rounded-lg shadow transition">
-            + యాప్
+          <button id="modeToggleBtn" onclick="toggleReaderMode()" class="bg-stone-900/90 hover:bg-black text-amber-300 border border-amber-400/50 text-[10px] font-extrabold px-2 py-1.5 rounded-lg shadow flex items-center gap-1">
+            <span id="modeIcon">📰</span>
+            <span id="modeLabel">E-Paper</span>
           </button>
-          <button onclick="openPublicSubmitModal()" class="bg-amber-400 hover:bg-amber-300 text-red-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg shadow flex items-center gap-1 transition">
-            <span>✍️</span>
-            <span>వార్త పంపండి</span>
+          <button onclick="openPublicSubmitModal()" class="bg-amber-400 hover:bg-amber-300 text-red-950 text-[10px] font-extrabold px-2 py-1.5 rounded-lg shadow">
+            ✍️ పంపండి
           </button>
-          <button onclick="openAdminModal('pending')" class="relative bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-white/20 flex items-center gap-1 transition">
-            <span>🛡️</span>
-            <span>అడ్మిన్</span>
-            <span id="headerPendingBadge" class="hidden absolute -top-1.5 -right-1.5 bg-amber-400 text-red-950 text-[10px] font-extrabold px-1.5 rounded-full shadow">0</span>
+          <button onclick="openAdminModal('pending')" class="relative bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold px-2 py-1.5 rounded-lg border border-white/20">
+            🛡️
+            <span id="headerPendingBadge" class="hidden absolute -top-1.5 -right-1.5 bg-amber-400 text-red-950 text-[9px] font-extrabold px-1.5 rounded-full shadow">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Breaking News Ticker -->
-      <div class="bg-red-950/90 text-white text-xs py-1.5 px-3 flex items-center gap-2 border-t border-red-600/40 overflow-hidden">
-        <span class="bg-amber-400 text-red-950 font-extrabold text-[10px] px-1.5 py-0.5 rounded shrink-0 uppercase tracking-wider">
-          బ్రేకింగ్
+      <!-- Breaking Ticker Strip -->
+      <div class="bg-stone-900 text-white text-[11px] py-1 px-2.5 flex items-center gap-2 overflow-hidden">
+        <span class="bg-red-600 text-white font-extrabold text-[9px] px-1.5 py-0.5 rounded shrink-0 uppercase tracking-wider">
+          FLASH
         </span>
         <div class="overflow-hidden flex-1">
-          <div id="breakingTicker" class="animate-ticker font-medium text-red-50">
-            తెలంగాణ Spotlight లైవ్ అప్‌డేట్స్ — రాష్ట్రంలోని 33 జిల్లాల తాజా సమాచారం ఇప్పుడు మీ చేతిలో!
+          <div id="breakingTicker" class="animate-ticker font-medium text-amber-100">
+            తెలంగాణ Spotlight ప్రీమియం E-Paper & Short News — పైకి స్వైప్ (Swipe Up) చేస్తూ వార్తలను చదవండి!
           </div>
         </div>
       </div>
 
-      <!-- District, Mandal & Search Filter Bar -->
-      <div class="bg-white text-gray-800 px-3 py-2 border-b border-gray-200 space-y-1.5">
-        <div class="grid grid-cols-2 gap-2">
-          <select id="districtFilter" onchange="onFeedDistrictChange()" class="bg-gray-100 border border-gray-200 text-gray-800 text-xs font-bold rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-red-600">
-            <option value="ALL">📍 అన్ని జిల్లాలు (33)</option>
-          </select>
+      <!-- Compact District, Mandal & Category Strip -->
+      <div class="bg-[#fffdf8] px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-stone-200">
+        <select id="districtFilter" onchange="onFeedDistrictChange()" class="bg-stone-100 border border-stone-300 text-stone-900 text-[11px] font-bold rounded-lg px-2 py-1 shrink-0 focus:outline-none">
+          <option value="ALL">📍 33 జిల్లాలు</option>
+        </select>
 
-          <select id="mandalFilter" onchange="applyFilters()" class="bg-gray-100 border border-gray-200 text-gray-800 text-xs font-bold rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-red-600">
-            <option value="ALL">🏘️ అన్ని మండలాలు</option>
-          </select>
-        </div>
+        <select id="mandalFilter" onchange="applyFilters()" class="bg-stone-100 border border-stone-300 text-stone-900 text-[11px] font-bold rounded-lg px-2 py-1 shrink-0 focus:outline-none">
+          <option value="ALL">🏘️ అన్ని మండలాలు</option>
+        </select>
 
-        <input id="searchInput" oninput="applyFilters()" type="text" placeholder="🔍 వార్త శీర్షిక లేదా ఊరు పేరు వెతకండి..." class="w-full bg-gray-100 border border-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-600" />
-      </div>
-
-      <!-- Category Chips -->
-      <div id="categoryBar" class="bg-white px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-gray-100">
-        <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-chip active bg-red-700 text-white text-xs font-bold px-3 py-1 rounded-full shrink-0">అన్నీ</button>
-        <button onclick="setCategory('తాజా వార్తలు')" data-cat="తాజా వార్తలు" class="cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0">తాజా వార్తలు</button>
-        <button onclick="setCategory('రాజకీయాలు')" data-cat="రాజకీయాలు" class="cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0">రాజకీయాలు</button>
-        <button onclick="setCategory('వ్యవసాయం')" data-cat="వ్యవసాయం" class="cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0">వ్యవసాయం</button>
-        <button onclick="setCategory('ఉద్యోగాలు')" data-cat="ఉద్యోగాలు" class="cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0">ఉద్యోగాలు</button>
-        <button onclick="setCategory('క్రీడలు')" data-cat="క్రీడలు" class="cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0">క్రీడలు</button>
-        <button onclick="setCategory('సినిమా')" data-cat="సినిమా" class="cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0">సినిమా</button>
+        <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-chip active bg-red-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">అన్నీ</button>
+        <button onclick="setCategory('తాజా వార్తలు')" data-cat="తాజా వార్తలు" class="cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0">తాజా</button>
+        <button onclick="setCategory('రాజకీయాలు')" data-cat="రాజకీయాలు" class="cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0">రాజకీయాలు</button>
+        <button onclick="setCategory('వ్యవసాయం')" data-cat="వ్యవసాయం" class="cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0">వ్యవసాయం</button>
+        <button onclick="setCategory('ఉద్యోగాలు')" data-cat="ఉద్యోగాలు" class="cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0">ఉద్యోగాలు</button>
+        <button onclick="setCategory('క్రీడలు')" data-cat="క్రీడలు" class="cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0">క్రీడలు</button>
+        <button onclick="setCategory('సినిమా')" data-cat="సినిమా" class="cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0">సినిమా</button>
       </div>
     </header>
 
-    <!-- Live Sync Status Banner -->
-    <div id="syncStatus" class="px-4 py-1.5 bg-emerald-50 border-b border-emerald-100 text-[11px] text-emerald-800 flex items-center justify-between">
-      <span class="flex items-center gap-1.5 font-semibold">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>లైవ్ కనెక్ట్ అయింది • తెలంగాణ Spotlight</span>
-      </span>
-      <span id="newsCountBadge" class="font-bold text-emerald-900">0 వార్తలు</span>
-    </div>
+    <!-- Top Sponsor / Ad Strip (Shown in E-Paper Mode) -->
+    <div id="topAdSlot" class="hidden px-3 pt-2"></div>
 
-    <!-- Top Sponsor / Ad Slot -->
-    <div id="topAdSlot" class="px-3 pt-2.5"></div>
-
-    <!-- Main News Feed -->
-    <main id="newsFeed" class="flex-1 p-3 space-y-3.5">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 animate-pulse space-y-3">
-        <div class="h-44 bg-gray-200 rounded-xl"></div>
-        <div class="h-4 bg-gray-200 rounded w-3/4"></div>
-        <div class="h-3 bg-gray-200 rounded w-full"></div>
-      </div>
+    <!-- Main Feed Container -->
+    <main id="newsFeed" class="way2-snap-feed no-scrollbar">
+      <div class="p-6 text-center text-stone-500 text-xs">వార్తలు లోడ్ అవుతున్నాయి...</div>
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-4 py-2 flex items-center justify-between z-30 shadow-lg">
-      <button onclick="resetFilters()" class="flex flex-col items-center text-red-700 font-bold text-[11px]">
-        <span class="text-lg">🏠</span>
+    <!-- Bottom Newspaper Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#fffdf8] border-t border-stone-300 px-3 py-1.5 flex items-center justify-between z-30 shadow-lg">
+      <button onclick="resetFilters()" class="flex flex-col items-center text-red-800 font-bold text-[10px]">
+        <span class="text-base">🏠</span>
         <span>హోమ్</span>
       </button>
-      <button onclick="filterBreakingOnly()" class="flex flex-col items-center text-gray-600 hover:text-red-700 font-semibold text-[11px]">
-        <span class="text-lg">⚡</span>
-        <span>బ్రేకింగ్</span>
+      <button onclick="toggleReaderMode()" class="flex flex-col items-center text-stone-700 hover:text-red-800 font-bold text-[10px]">
+        <span id="navModeIcon" class="text-base">📰</span>
+        <span id="navModeText">E-Paper వ్యూ</span>
       </button>
-      <button onclick="openPublicSubmitModal()" class="flex flex-col items-center text-red-700 font-extrabold text-[11px]">
-        <span class="text-lg">✍️</span>
+      <button onclick="openPublicSubmitModal()" class="flex flex-col items-center text-red-800 font-extrabold text-[10px]">
+        <span class="text-base">✍️</span>
         <span>వార్త పంపండి</span>
       </button>
-      <button onclick="openAdminModal('pending')" class="relative flex flex-col items-center text-gray-600 hover:text-red-700 font-semibold text-[11px]">
-        <span class="text-lg">🛡️</span>
+      <button onclick="openAdminModal('pending')" class="relative flex flex-col items-center text-stone-700 hover:text-red-800 font-bold text-[10px]">
+        <span class="text-base">🛡️</span>
         <span>అప్రూవల్</span>
         <span id="navPendingBadge" class="hidden absolute -top-1 right-0 bg-red-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
       </button>
-      <button onclick="shareApp()" class="flex flex-col items-center text-gray-600 hover:text-red-700 font-semibold text-[11px]">
-        <span class="text-lg">📲</span>
+      <button onclick="shareApp()" class="flex flex-col items-center text-stone-700 hover:text-red-800 font-bold text-[10px]">
+        <span class="text-base">📲</span>
         <span>షేర్</span>
       </button>
     </nav>
   </div>
 
   <!-- Full Story Reader Modal -->
-  <div id="storyModal" class="fixed inset-0 bg-black/75 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-white/95 backdrop-blur px-4 py-3 border-b border-gray-100 flex items-center justify-between z-10">
-        <span id="modalLocation" class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full"></span>
-        <button onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-700 font-bold flex items-center justify-center">✕</button>
+  <div id="storyModal" class="fixed inset-0 bg-black/80 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="epaper-sheet w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl border-t-4 border-red-800">
+      <div class="sticky top-0 bg-[#fffdf8]/95 backdrop-blur px-4 py-2.5 border-b border-stone-300 flex items-center justify-between z-10">
+        <span id="modalLocation" class="text-[11px] font-extrabold text-red-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded"></span>
+        <button onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold flex items-center justify-center">✕</button>
       </div>
       <div id="modalContent" class="p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Comments Bottom Sheet Modal -->
+  <div id="commentsModal" class="fixed inset-0 bg-black/80 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-stone-200 flex items-center justify-between bg-[#fffdf8]">
+        <div>
+          <h3 class="text-sm font-extrabold text-stone-900 flex items-center gap-1.5">
+            <span>💬 పాఠకుల అభిప్రాయాలు (Comments)</span>
+            <span id="commentModalCount" class="bg-red-100 text-red-800 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </h3>
+          <p id="commentStoryTitle" class="text-[11px] text-stone-500 truncate max-w-[260px] mt-0.5"></p>
+        </div>
+        <button onclick="closeCommentsModal()" class="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Comments List -->
+      <div id="commentsListContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-stone-50">
+        <p class="text-xs text-stone-500 text-center py-6">కామెంట్స్ లోడ్ అవుతున్నాయి...</p>
+      </div>
+
+      <!-- Add Comment Form -->
+      <form onsubmit="submitComment(event)" class="p-3 bg-white border-t border-stone-200 space-y-2">
+        <div class="flex gap-2">
+          <input id="commentAuthorName" type="text" placeholder="మీ పేరు (Optional)" class="w-1/3 border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:border-red-700" />
+          <input id="commentTextInput" type="text" required placeholder="మీ అభిప్రాయం రాయండి..." class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-red-700" />
+          <button id="commentSubmitBtn" type="submit" class="bg-red-800 hover:bg-red-900 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0 shadow">
+            పంపు
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -271,7 +303,6 @@
           <textarea id="pubBody" rows="4" required placeholder="వార్త పూర్తి సమాచారం ఇక్కడ రాయండి..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs"></textarea>
         </div>
 
-        <!-- Original Size Photo Upload for Public Reporter -->
         <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-gray-800">📸 ఫోటో జతచేయండి (ఒరిజినల్ సైజ్)</label>
@@ -283,20 +314,18 @@
           </div>
         </div>
 
-        <!-- Direct Video Upload from Phone Gallery / Camera -->
         <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-gray-800">🎬 వీడియో అప్‌లోడ్ చేయండి (గ్యాలరీ / కెమెరా)</label>
             <button type="button" onclick="clearPublicVideo()" class="text-[11px] text-red-600 font-bold">క్లియర్</button>
           </div>
           <input id="pubVideoFile" type="file" accept="video/*" onchange="handlePublicVideoSelect(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-950" />
-          <p class="text-[10px] text-gray-500">గరిష్టంగా 30MB వరకు వీడియో అప్‌లోడ్ చేయవచ్చు (కట్ అవ్వకుండా పూర్తి వీడియో వస్తుంది).</p>
           <div id="pubVideoPreviewWrap" class="hidden bg-black rounded-lg overflow-hidden">
             <video id="pubVideoPreview" controls playsinline class="w-full h-auto max-h-72 object-contain mx-auto"></video>
           </div>
         </div>
 
-        <button id="pubSubmitBtn" type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow-md text-sm">
+        <button id="pubSubmitBtn" type="submit" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-3 rounded-xl shadow-md text-sm">
           📩 అప్రూవల్ కోసం పంపండి
         </button>
       </form>
@@ -314,17 +343,15 @@
         <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-700 font-bold">✕</button>
       </div>
 
-      <!-- PIN Gate -->
       <div id="pinGate" class="space-y-3">
         <label class="block text-xs font-bold text-gray-700">అడ్మిన్ PIN ఎంటర్ చేయండి (Default: 2026)</label>
         <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-red-600" />
-        <button onclick="verifyAdminPin()" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-2.5 rounded-xl shadow">అన్‌లాక్ చేయండి</button>
+        <button onclick="verifyAdminPin()" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-2.5 rounded-xl shadow">అన్‌లాక్ చేయండి</button>
       </div>
 
-      <!-- Unlocked Admin Panel -->
       <div id="adminPanel" class="hidden space-y-4">
         <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl">
-          <button id="tabPendingBtn" type="button" onclick="switchAdminTab('pending')" class="py-2 rounded-lg text-[10px] font-extrabold bg-red-700 text-white shadow flex items-center justify-center gap-1">
+          <button id="tabPendingBtn" type="button" onclick="switchAdminTab('pending')" class="py-2 rounded-lg text-[10px] font-extrabold bg-red-800 text-white shadow flex items-center justify-center gap-1">
             <span>⏳ పెండింగ్</span>
             <span id="tabPendingCount" class="bg-amber-400 text-red-950 px-1 rounded-full text-[9px]">0</span>
           </button>
@@ -339,17 +366,13 @@
           </button>
         </div>
 
-        <!-- Tab 1: Pending Approval Queue -->
         <div id="pendingQueueSection" class="space-y-3">
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-950 font-semibold">
-            పబ్లిక్ పంపిన వార్తలు ఇక్కడ కనిపిస్తాయి. మీరు <b>Approve</b> నొక్కితేనే అందరికీ లైవ్‌లో కనిపిస్తాయి.
+            పబ్లిక్ పంపిన వార్తలు ఇక్కడ కనిపిస్తాయి. <b>Approve</b> నొక్కితే వెంటనే Way2News & E-Paper లో లైవ్ అవుతాయి.
           </div>
-          <div id="pendingListContainer" class="space-y-3">
-            <p class="text-xs text-gray-500 text-center py-4">పెండింగ్ వార్తలు లోడ్ అవుతున్నాయి...</p>
-          </div>
+          <div id="pendingListContainer" class="space-y-3"></div>
         </div>
 
-        <!-- Tab 2: Admin Direct Publish Form -->
         <form id="publishForm" onsubmit="publishNews(event)" class="hidden space-y-3">
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -389,31 +412,24 @@
             <textarea id="newsBody" rows="4" required placeholder="వార్త పూర్తి సమాచారం ఇక్కడ రాయండి..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs"></textarea>
           </div>
 
-          <!-- Direct Phone Photo Upload + URL Option (Original Aspect Ratio) -->
           <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-gray-800">📸 ఫోటో (ఒరిజినల్ సైజ్‌లో కట్ అవ్వకుండా)</label>
               <button type="button" onclick="clearNewsPhoto()" class="text-[11px] text-red-600 font-bold">క్లియర్</button>
             </div>
-
-            <input id="newsPhotoFile" type="file" accept="image/*" onchange="handleNewsPhotoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
-
+            <input id="newsPhotoFile" type="file" accept="image/*" onchange="handleNewsPhotoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700" />
             <input id="newsImage" oninput="previewNewsImageUrl()" type="url" placeholder="లేదా ఫోటో లింక్ (https://...) పేస్ట్ చేయండి" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs" />
-
             <div id="newsPhotoPreviewWrap" class="hidden bg-black/5 rounded-lg p-1">
               <img id="newsPhotoPreview" src="" alt="Preview" class="w-full h-auto max-h-72 object-contain rounded-lg mx-auto" />
             </div>
           </div>
 
-          <!-- Direct Video Upload from Gallery / Camera -->
           <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-gray-800">🎬 వీడియో అప్‌లోడ్ చేయండి (గ్యాలరీ / కెమెరా)</label>
               <button type="button" onclick="clearNewsVideo()" class="text-[11px] text-red-600 font-bold">క్లియర్</button>
             </div>
-
             <input id="newsVideoFile" type="file" accept="video/*" onchange="handleNewsVideoSelect(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-950" />
-
             <div id="newsVideoPreviewWrap" class="hidden bg-black rounded-lg overflow-hidden">
               <video id="newsVideoPreview" controls playsinline class="w-full h-auto max-h-72 object-contain mx-auto"></video>
             </div>
@@ -426,22 +442,16 @@
             <input id="newsBreaking" type="checkbox" class="w-4 h-4 accent-red-700" />
           </div>
 
-          <button id="publishSubmitBtn" type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow-md text-sm">
+          <button id="publishSubmitBtn" type="submit" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-3 rounded-xl shadow-md text-sm">
             🚀 నేరుగా లైవ్‌లో పబ్లిష్ చేయండి
           </button>
         </form>
 
-        <!-- Tab 3: Ads Manager -->
         <div id="adsManagerSection" class="hidden space-y-4">
           <form onsubmit="createSponsoredAd(event)" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold text-amber-950">📢 కొత్త స్పాన్సర్ / లోకల్ యాడ్ జోడించండి</h3>
-              <span class="text-[10px] font-bold bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full">Revenue Ready</span>
-            </div>
-
+            <h3 class="text-xs font-extrabold text-amber-950">📢 కొత్త స్పాన్సర్ / లోకల్ యాడ్ జోడించండి</h3>
             <input id="adBrand" type="text" required placeholder="బిజినెస్ / బ్రాండ్ పేరు" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold" />
             <input id="adHeadline" type="text" required placeholder="ప్రకటన / ఆఫర్ మెసేజ్" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs" />
-
             <div class="grid grid-cols-2 gap-2">
               <select id="adDistrict" class="bg-white border border-gray-300 rounded-xl px-2.5 py-2 text-xs font-semibold">
                 <option value="ALL">అన్ని 33 జిల్లాలు</option>
@@ -451,35 +461,21 @@
                 <option value="feed">ఫీడ్ మధ్యలో (In-Feed)</option>
               </select>
             </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-gray-700 mb-1">బ్యానర్ ఫోటో (గ్యాలరీ నుండి)</label>
-              <input id="adPhotoFile" type="file" accept="image/*" onchange="handleAdPhotoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900" />
-            </div>
-
-            <input id="adLink" type="url" placeholder="క్లిక్ లింక్ (https://wa.me/91... లేదా వెబ్‌సైట్ లింక్)" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs" />
-
+            <input id="adPhotoFile" type="file" accept="image/*" onchange="handleAdPhotoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900" />
+            <input id="adLink" type="url" placeholder="క్లిక్ లింక్ (https://wa.me/91...)" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs" />
             <button id="adSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-red-950 font-extrabold py-2.5 rounded-xl shadow text-xs">
               ➕ యాడ్ లైవ్ చేయండి
             </button>
           </form>
-
-          <div class="space-y-2">
-            <h4 class="text-xs font-extrabold text-gray-800">ప్రస్తుత యాడ్స్ జాబితా</h4>
-            <div id="adminAdsList" class="space-y-2">
-              <p class="text-xs text-gray-500">యాడ్స్ లోడ్ అవుతున్నాయి...</p>
-            </div>
-          </div>
+          <div id="adminAdsList" class="space-y-2"></div>
         </div>
 
-        <!-- Tab 4: Custom Paper Logo Settings -->
         <div id="logoSettingsSection" class="hidden space-y-3">
           <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 space-y-3">
             <h3 class="text-xs font-extrabold text-gray-900">🎨 మీ పేపర్ లోగో మార్చుకోండి</h3>
-            <p class="text-[11px] text-gray-600">ప్రస్తుతం ఉన్న డిఫాల్ట్ న్యూస్‌పేపర్ లోగో బదులు మీ స్వంత లోగో ఇమేజ్‌ను ఇక్కడ అప్‌లోడ్ చేసుకోవచ్చు.</p>
             <input id="customLogoFile" type="file" accept="image/*" onchange="handleCustomLogoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700" />
             <div class="flex gap-2">
-              <button type="button" onclick="saveCustomPaperLogo()" class="flex-1 bg-red-700 text-white font-bold py-2 rounded-xl text-xs">💾 లోగో సేవ్ చేయండి</button>
+              <button type="button" onclick="saveCustomPaperLogo()" class="flex-1 bg-red-800 text-white font-bold py-2 rounded-xl text-xs">💾 లోగో సేవ్ చేయండి</button>
               <button type="button" onclick="resetDefaultPaperLogo()" class="bg-gray-200 text-gray-800 font-bold px-3 py-2 rounded-xl text-xs">డిఫాల్ట్ లోగో</button>
             </div>
           </div>
@@ -488,7 +484,7 @@
     </div>
   </div>
 
-  <!-- Firebase Modular SDK (Firestore + Storage for Videos) -->
+  <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -529,6 +525,14 @@
     const newsCol = collection(db, "telangana_spotlight_news");
     const adsCol = collection(db, "telangana_spotlight_ads");
     const settingsDocRef = doc(db, "telangana_spotlight_settings", "branding");
+
+    const todayStr = new Date().toLocaleDateString("te-IN", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+    document.getElementById("epaperDateline").textContent = `${todayStr} • 33 జిల్లాలు`;
 
     const TELANGANA_DISTRICTS_MANDALS = {
       "ఆదిలాబాద్ (Adilabad)": ["ఆదిలాబాద్ అర్బన్", "ఆదిలాబాద్ రూరల్", "బోథ్", "ఉట్నూర్", "ఇచ్చోడ", "నార్నూర్", "ఇంద్రవెల్లి", "జైనథ్", "బేల", "తలమడుగు", "తాంసి", "బజార్‌హత్నూర్", "నేరడిగొండ", "గుడిహత్నూర్", "సిరికొండ"],
@@ -634,6 +638,22 @@
       renderFeed();
     };
 
+    // LocalStorage User Reaction State (Likes & Unlikes)
+    const REACT_KEY = "ts_spotlight_user_reactions_v1";
+    function getUserReactions() {
+      try {
+        return JSON.parse(localStorage.getItem(REACT_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+    function setUserReaction(storyId, type) {
+      const map = getUserReactions();
+      if (type) map[storyId] = type;
+      else delete map[storyId];
+      localStorage.setItem(REACT_KEY, JSON.stringify(map));
+    }
+
     const SAMPLE_NEWS = [
       {
         id: "sample-1",
@@ -641,14 +661,16 @@
         district: "హైదరాబాద్ (Hyderabad)",
         mandal: "అంబర్‌పేట",
         category: "తాజా వార్తలు",
-        title: "తెలంగాణ 33 జిల్లాల తాజా వార్తలతో 'తెలంగాణ Spotlight' లైవ్ ప్రారంభం!",
-        body: "రాష్ట్రంలోని ప్రతి జిల్లా, మండలం, గ్రామం నుండి ఎప్పటికప్పుడు తాజా వార్తలు, రైతు సమాచారం, ఉద్యోగ ప్రకటనలు మరియు స్థానిక విశేషాలను వేగంగా అందించేందుకు 'తెలంగాణ Spotlight' అందుబాటులోకి వచ్చింది. పైన ఉన్న 'వార్త పంపండి' బటన్ ద్వారా ఎవరైనా తమ ఊరి వార్తను ఫోటో లేదా వీడియోతో పంపవచ్చు.",
+        title: "తెలంగాణ 33 జిల్లాల తాజా వార్తలతో 'తెలంగాణ Spotlight' ప్రీమియం E-Paper ప్రారంభం!",
+        body: "రాష్ట్రంలోని ప్రతి జిల్లా, మండలం, గ్రామం నుండి ఎప్పటికప్పుడు తాజా వార్తలు, రైతు సమాచారం, ఉద్యోగ ప్రకటనలు మరియు స్థానిక విశేషాలను Way2News తరహాలో వేగంగా పైకి స్వైప్ చేస్తూ చదివేలా మరియు అచ్చం దినపత్రిక (E-Paper) క్లిప్పింగ్‌లా చూసేలా 'తెలంగాణ Spotlight' అందుబాటులోకి వచ్చింది.",
         image: "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=900&q=80",
         video: "",
-        reporterName: "తెలంగాణ Spotlight డెస్క్",
+        reporterName: "తెలంగాణ Spotlight ఎడిటోరియల్ డెస్క్",
         breaking: true,
-        likes: 24,
-        views: 152,
+        likes: 48,
+        unlikes: 2,
+        commentsCount: 1,
+        views: 310,
         timeText: "ఇప్పుడే"
       }
     ];
@@ -657,8 +679,11 @@
     let pendingNews = [];
     let allAds = [];
     let selectedCategory = "ALL";
-    let onlyBreaking = false;
     let isAdminUnlocked = false;
+    let readerMode = "way2";
+    let activeStoryModalId = null;
+    let activeCommentStoryId = null;
+    let unsubscribeComments = null;
     let uploadedNewsPhotoDataUrl = "";
     let uploadedPublicPhotoDataUrl = "";
     let uploadedAdPhotoDataUrl = "";
@@ -666,6 +691,33 @@
     let selectedNewsVideoFile = null;
     let customLogoDataUrl = "";
     const ADMIN_PIN = "2026";
+
+    window.toggleReaderMode = () => {
+      readerMode = readerMode === "way2" ? "epaper" : "way2";
+      const feed = document.getElementById("newsFeed");
+      const topAdSlot = document.getElementById("topAdSlot");
+      const modeIcon = document.getElementById("modeIcon");
+      const modeLabel = document.getElementById("modeLabel");
+      const navModeIcon = document.getElementById("navModeIcon");
+      const navModeText = document.getElementById("navModeText");
+
+      if (readerMode === "epaper") {
+        feed.className = "flex-1 p-3 pb-24 space-y-4";
+        topAdSlot.classList.remove("hidden");
+        modeIcon.textContent = "📱";
+        modeLabel.textContent = "Flip వ్యూ";
+        navModeIcon.textContent = "📱";
+        navModeText.textContent = "Way2 Flip";
+      } else {
+        feed.className = "way2-snap-feed no-scrollbar";
+        topAdSlot.classList.add("hidden");
+        modeIcon.textContent = "📰";
+        modeLabel.textContent = "E-Paper";
+        navModeIcon.textContent = "📰";
+        navModeText.textContent = "E-Paper వ్యూ";
+      }
+      renderFeed();
+    };
 
     async function loadPaperLogo() {
       try {
@@ -704,394 +756,6 @@
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
-      });
-    }
-
-    function loadImageElement(src) {
-      return new Promise((resolve) => {
-        if (!src) return resolve(null);
-        const img = new Image();
-        if (!src.startsWith("data:")) {
-          img.crossOrigin = "anonymous";
-        }
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
-
-    function wrapTeluguLines(ctx, text, maxWidth) {
-      const paragraphs = String(text || "").split(/\r?\n/);
-      const lines = [];
-      for (const para of paragraphs) {
-        const words = para.split(/\s+/);
-        let current = "";
-        for (const word of words) {
-          if (!word) continue;
-          const testLine = current ? `${current} ${word}` : word;
-          if (ctx.measureText(testLine).width <= maxWidth) {
-            current = testLine;
-          } else {
-            if (current) lines.push(current);
-            current = word;
-          }
-        }
-        if (current) lines.push(current);
-        else lines.push("");
-      }
-      return lines;
-    }
-
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    // Generate a vibrant, colorful newspaper clipping PNG with Ramabhadra newspaper headline font, colorful background, full story details, reporter badge, and QR code
-    async function generateNewsPaperClippingFile(story) {
-      try {
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-      } catch (e) {}
-
-      const W = 1080;
-      const pad = 44;
-      const innerW = W - pad * 2;
-      const headerH = 192;
-      const footerH = 158;
-
-      const bgImg = story.image ? await loadImageElement(story.image) : null;
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${encodeURIComponent(window.location.href)}`;
-      const qrImg = await loadImageElement(qrUrl);
-
-      const measureCanvas = document.createElement("canvas");
-      const mCtx = measureCanvas.getContext("2d");
-
-      mCtx.font = "400 50px 'Ramabhadra', 'Noto Sans Telugu', sans-serif";
-      const titleLines = wrapTeluguLines(mCtx, story.title || "", innerW - 68);
-
-      mCtx.font = "600 31px 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif";
-      const bodyLines = wrapTeluguLines(mCtx, story.body || "", innerW - 68);
-
-      const titleLineH = 68;
-      const bodyLineH = 49;
-      const photoShowcaseH = bgImg
-        ? Math.min(550, Math.max(330, Math.round((bgImg.height / bgImg.width) * (innerW - 68))))
-        : 0;
-
-      const contentBoxH =
-        104 +
-        (photoShowcaseH ? photoShowcaseH + 34 : 0) +
-        titleLines.length * titleLineH +
-        34 +
-        bodyLines.length * bodyLineH +
-        52;
-
-      const totalH = Math.max(1400, headerH + 34 + contentBoxH + 32 + footerH);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = totalH;
-      const ctx = canvas.getContext("2d");
-
-      const baseGrad = ctx.createLinearGradient(0, 0, W, totalH);
-      baseGrad.addColorStop(0, "#fff1d6");
-      baseGrad.addColorStop(0.35, "#ffe4e6");
-      baseGrad.addColorStop(0.7, "#fef3c7");
-      baseGrad.addColorStop(1, "#ffedd5");
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, W, totalH);
-
-      const glow1 = ctx.createRadialGradient(120, headerH + 140, 20, 120, headerH + 140, 420);
-      glow1.addColorStop(0, "rgba(245, 158, 11, 0.28)");
-      glow1.addColorStop(1, "rgba(245, 158, 11, 0)");
-      ctx.fillStyle = glow1;
-      ctx.fillRect(0, headerH, W, totalH - headerH);
-
-      const glow2 = ctx.createRadialGradient(W - 100, totalH - footerH - 180, 20, W - 100, totalH - footerH - 180, 460);
-      glow2.addColorStop(0, "rgba(220, 38, 38, 0.22)");
-      glow2.addColorStop(1, "rgba(220, 38, 38, 0)");
-      ctx.fillStyle = glow2;
-      ctx.fillRect(0, headerH, W, totalH - headerH);
-
-      ctx.strokeStyle = "rgba(185, 28, 28, 0.08)";
-      ctx.lineWidth = 1;
-      for (let y = headerH; y < totalH; y += 24) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-      }
-
-      if (bgImg) {
-        ctx.save();
-        const scale = Math.max(W / bgImg.width, (totalH - headerH) / bgImg.height);
-        const drawW = bgImg.width * scale;
-        const drawH = bgImg.height * scale;
-        const drawX = (W - drawW) / 2;
-        const drawY = headerH + (totalH - headerH - drawH) / 2;
-
-        ctx.globalAlpha = 0.28;
-        ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
-
-        ctx.globalAlpha = 1;
-        const photoTint = ctx.createLinearGradient(0, headerH, 0, totalH);
-        photoTint.addColorStop(0, "rgba(255, 245, 228, 0.78)");
-        photoTint.addColorStop(0.5, "rgba(255, 241, 242, 0.68)");
-        photoTint.addColorStop(1, "rgba(254, 243, 199, 0.82)");
-        ctx.fillStyle = photoTint;
-        ctx.fillRect(0, headerH, W, totalH - headerH);
-        ctx.restore();
-      }
-
-      const headerGrad = ctx.createLinearGradient(0, 0, W, headerH);
-      headerGrad.addColorStop(0, "#7f1d1d");
-      headerGrad.addColorStop(0.45, "#dc2626");
-      headerGrad.addColorStop(1, "#991b1b");
-      ctx.fillStyle = headerGrad;
-      ctx.fillRect(0, 0, W, headerH);
-
-      const stripeGrad = ctx.createLinearGradient(0, 0, W, 0);
-      stripeGrad.addColorStop(0, "#f59e0b");
-      stripeGrad.addColorStop(0.5, "#fde047");
-      stripeGrad.addColorStop(1, "#f97316");
-      ctx.fillStyle = stripeGrad;
-      ctx.fillRect(0, headerH - 10, W, 10);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "400 62px 'Ramabhadra', 'Noto Sans Telugu', sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.fillText("తెలంగాణ", pad, 70);
-
-      const tgWidth = ctx.measureText("తెలంగాణ ").width;
-      drawRoundedRect(ctx, pad + tgWidth, 38, 256, 62, 14);
-      const badgeGrad = ctx.createLinearGradient(pad + tgWidth, 38, pad + tgWidth + 256, 100);
-      badgeGrad.addColorStop(0, "#fde047");
-      badgeGrad.addColorStop(1, "#f59e0b");
-      ctx.fillStyle = badgeGrad;
-      ctx.fill();
-
-      ctx.fillStyle = "#450a0a";
-      ctx.font = "800 37px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("SPOTLIGHT", pad + tgWidth + 24, 70);
-
-      drawRoundedRect(ctx, W - pad - 235, 42, 235, 50, 12);
-      ctx.fillStyle = story.breaking ? "#fef08a" : "rgba(255, 255, 255, 0.16)";
-      ctx.fill();
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = story.breaking ? "#7f1d1d" : "#fef08a";
-      ctx.font = "800 23px 'Noto Sans Telugu', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(story.breaking ? "⚡ బ్రేకింగ్ న్యూస్" : "📰 E-PAPER క్లిప్పింగ్", W - pad - 117, 68);
-      ctx.textAlign = "left";
-
-      ctx.fillStyle = "#fef3c7";
-      ctx.font = "700 24px 'Noto Sans Telugu', sans-serif";
-      ctx.fillText("తెలంగాణ 33 జిల్లాల లోకల్ న్యూస్ పేపర్", pad, 138);
-
-      const dateStr = new Date().toLocaleDateString("te-IN", { day: "2-digit", month: "short", year: "numeric" });
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 24px 'Noto Sans Telugu', sans-serif";
-      ctx.fillText(`📅 ${dateStr}`, W - pad, 138);
-      ctx.textAlign = "left";
-
-      const cardX = pad;
-      const cardY = headerH + 34;
-      const cardW = innerW;
-      const cardH = totalH - cardY - footerH - 30;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(127, 29, 29, 0.18)";
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 10;
-      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 26);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.93)";
-      ctx.fill();
-      ctx.restore();
-
-      const borderGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-      borderGrad.addColorStop(0, "#dc2626");
-      borderGrad.addColorStop(0.5, "#f59e0b");
-      borderGrad.addColorStop(1, "#b91c1c");
-      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 26);
-      ctx.strokeStyle = borderGrad;
-      ctx.lineWidth = 4.5;
-      ctx.stroke();
-
-      drawRoundedRect(ctx, cardX + 8, cardY + 8, cardW - 16, cardH - 16, 20);
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      let cursorY = cardY + 54;
-      const textX = cardX + 34;
-      const textMaxW = cardW - 68;
-
-      const distShort = (story.district || "").split(" ")[0];
-      const locText = `📍 ${story.mandal || ""}${distShort ? " • " + distShort : ""}`;
-      ctx.font = "800 26px 'Noto Sans Telugu', sans-serif";
-      const locW = ctx.measureText(locText).width + 40;
-
-      drawRoundedRect(ctx, textX, cursorY - 25, locW, 50, 25);
-      const pillGrad = ctx.createLinearGradient(textX, cursorY - 25, textX + locW, cursorY + 25);
-      pillGrad.addColorStop(0, "#dc2626");
-      pillGrad.addColorStop(1, "#ea580c");
-      ctx.fillStyle = pillGrad;
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(locText, textX + 20, cursorY);
-
-      if (story.category) {
-        const catText = `★ ${story.category}`;
-        ctx.font = "800 24px 'Noto Sans Telugu', sans-serif";
-        const catW = ctx.measureText(catText).width + 32;
-        const catX = cardX + cardW - 34 - catW;
-        drawRoundedRect(ctx, catX, cursorY - 23, catW, 46, 23);
-        ctx.fillStyle = "#fef3c7";
-        ctx.fill();
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#92400e";
-        ctx.fillText(catText, catX + 16, cursorY);
-      }
-
-      cursorY += 52;
-
-      if (bgImg && photoShowcaseH > 0) {
-        ctx.save();
-        drawRoundedRect(ctx, textX, cursorY, textMaxW, photoShowcaseH, 18);
-        ctx.clip();
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(textX, cursorY, textMaxW, photoShowcaseH);
-
-        const fitScale = Math.min(textMaxW / bgImg.width, photoShowcaseH / bgImg.height);
-        const fw = bgImg.width * fitScale;
-        const fh = bgImg.height * fitScale;
-        ctx.drawImage(bgImg, textX + (textMaxW - fw) / 2, cursorY + (photoShowcaseH - fh) / 2, fw, fh);
-        ctx.restore();
-
-        drawRoundedRect(ctx, textX, cursorY, textMaxW, photoShowcaseH, 18);
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        cursorY += photoShowcaseH + 38;
-      } else {
-        cursorY += 16;
-      }
-
-      ctx.save();
-      ctx.font = "400 50px 'Ramabhadra', 'Noto Sans Telugu', sans-serif";
-      for (const line of titleLines) {
-        ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
-        ctx.fillText(line, textX + 2, cursorY + 2);
-        ctx.fillStyle = "#7f1d1d";
-        ctx.fillText(line, textX, cursorY);
-        cursorY += titleLineH;
-      }
-      ctx.restore();
-
-      cursorY += 6;
-      const divGrad = ctx.createLinearGradient(textX, cursorY, cardX + cardW - 34, cursorY);
-      divGrad.addColorStop(0, "#dc2626");
-      divGrad.addColorStop(0.5, "#f59e0b");
-      divGrad.addColorStop(1, "#16a34a");
-      ctx.strokeStyle = divGrad;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(textX, cursorY);
-      ctx.lineTo(cardX + cardW - 34, cursorY);
-      ctx.stroke();
-      cursorY += 38;
-
-      ctx.fillStyle = "#111827";
-      ctx.font = "600 31px 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif";
-      for (const line of bodyLines) {
-        ctx.fillText(line, textX, cursorY);
-        cursorY += bodyLineH;
-      }
-
-      const footerY = totalH - footerH;
-      const footerGrad = ctx.createLinearGradient(0, footerY, W, totalH);
-      footerGrad.addColorStop(0, "#18181b");
-      footerGrad.addColorStop(0.6, "#27272a");
-      footerGrad.addColorStop(1, "#450a0a");
-      ctx.fillStyle = footerGrad;
-      ctx.fillRect(0, footerY, W, footerH);
-
-      ctx.fillStyle = stripeGrad;
-      ctx.fillRect(0, footerY, W, 7);
-
-      const repName = story.reporterName || "తెలంగాణ Spotlight డెస్క్";
-      const repPhone = story.reporterPhone ? `  |  📞 ${story.reporterPhone}` : "";
-      const repPlace = `${story.mandal || ""}${distShort ? ", " + distShort : ""}`;
-
-      const avatarR = 38;
-      const avatarX = pad + avatarR;
-      const avatarY = footerY + footerH / 2 + 3;
-      ctx.beginPath();
-      ctx.arc(avatarX, avatarY, avatarR, 0, Math.PI * 2);
-      ctx.fillStyle = "#dc2626";
-      ctx.fill();
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      const initials = repName.trim().slice(0, 1).toUpperCase() || "R";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "400 36px 'Ramabhadra', 'Noto Sans Telugu', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(initials, avatarX, avatarY + 2);
-      ctx.textAlign = "left";
-
-      const infoX = pad + avatarR * 2 + 22;
-      ctx.fillStyle = "#fde047";
-      ctx.font = "800 28px 'Noto Sans Telugu', sans-serif";
-      ctx.fillText(`✍️ రిపోర్టర్: ${repName}${repPhone}`, infoX, footerY + 54);
-
-      ctx.fillStyle = "#f4f4f5";
-      ctx.font = "600 24px 'Noto Sans Telugu', sans-serif";
-      ctx.fillText(`📍 ${repPlace}  •  తెలంగాణ Spotlight`, infoX, footerY + 98);
-
-      if (qrImg) {
-        const qrSize = 108;
-        const qrX = W - pad - qrSize;
-        const qrY = footerY + (footerH - qrSize) / 2 + 3;
-        drawRoundedRect(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 14);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-      }
-
-      return new Promise((resolve) => {
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) return resolve(null);
-            resolve(new File([blob], "telangana-spotlight-epaper.png", { type: "image/png" }));
-          },
-          "image/png",
-          0.95
-        );
       });
     }
 
@@ -1240,12 +904,13 @@
       } catch (e) {}
     };
 
-    function getVideoPlayerHtml(videoUrl) {
+    function getVideoPlayerHtml(videoUrl, compact = false) {
       if (!videoUrl) return "";
       const clean = videoUrl.trim();
+      const maxH = compact ? "max-h-56" : "max-h-[75vh]";
       return `
-        <div class="w-full rounded-xl overflow-hidden bg-black my-2.5 border border-gray-200">
-          <video controls playsinline preload="metadata" class="w-full h-auto max-h-[75vh] object-contain mx-auto block">
+        <div class="w-full rounded-xl overflow-hidden bg-black border border-stone-300">
+          <video controls playsinline preload="metadata" class="w-full h-auto ${maxH} object-contain mx-auto block">
             <source src="${clean}" />
           </video>
         </div>
@@ -1272,6 +937,9 @@
         updateTicker();
         renderFeed();
         renderPendingQueue();
+        if (activeStoryModalId) {
+          refreshStoryModalActions(activeStoryModalId);
+        }
       },
       () => {
         approvedNews = SAMPLE_NEWS;
@@ -1347,23 +1015,167 @@
            </a>`
         : "";
       return `
-        <div class="bg-gradient-to-r from-amber-50 via-white to-amber-50 border border-amber-200 rounded-2xl p-3 shadow-sm">
+        <div class="bg-gradient-to-r from-amber-50 via-white to-amber-50 border border-amber-300 rounded-2xl p-3 shadow-sm">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded">
-              స్పాన్సర్డ్ • ${ad.brand}
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-200 text-amber-950 px-2 py-0.5 rounded">
+              స్పాన్సర్డ్ ప్రకటన • ${ad.brand}
             </span>
-            <span class="text-[10px] text-gray-500 font-semibold">${ad.district === "ALL" ? "తెలంగాణ" : ad.district.split(" ")[0]}</span>
+            <span class="text-[10px] text-stone-500 font-bold">${ad.district === "ALL" ? "తెలంగాణ" : ad.district.split(" ")[0]}</span>
           </div>
-          ${
-            ad.image
-              ? `<img src="${ad.image}" alt="${ad.brand}" class="w-full h-auto max-h-64 object-contain rounded-xl mb-2 bg-white" />`
-              : ""
-          }
+          ${ad.image ? `<img src="${ad.image}" alt="${ad.brand}" class="w-full h-auto max-h-56 object-contain rounded-xl mb-2 bg-white" />` : ""}
           <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-bold text-gray-800 leading-snug">${ad.headline}</p>
+            <p class="text-xs font-bold text-stone-900 leading-snug">${ad.headline}</p>
             ${linkBtn}
           </div>
         </div>
+      `;
+    }
+
+    // Unified Action Bar for Like, Unlike, Comment, Share
+    function buildEngagementBarHtml(item, isWay2 = true) {
+      const reactions = getUserReactions();
+      const userState = reactions[item.id] || null;
+      const likeActive = userState === "like";
+      const unlikeActive = userState === "unlike";
+
+      const likeBtnClass = likeActive
+        ? "bg-red-800 text-white border-red-800"
+        : "bg-white text-stone-800 border-stone-300 hover:bg-red-50";
+      const unlikeBtnClass = unlikeActive
+        ? "bg-stone-800 text-white border-stone-800"
+        : "bg-white text-stone-700 border-stone-300 hover:bg-stone-200";
+
+      return `
+        <div class="flex items-center justify-between gap-1 bg-stone-100 border border-stone-300 rounded-xl px-2 py-1.5">
+          <div class="flex items-center gap-1">
+            <!-- Like Button -->
+            <button onclick="toggleReaction('${item.id}', 'like')" class="flex items-center gap-1 border ${likeBtnClass} text-[11px] font-extrabold px-2 py-1 rounded-lg transition">
+              <span>👍</span>
+              <span>${item.likes || 0}</span>
+            </button>
+
+            <!-- Unlike / Dislike Button -->
+            <button onclick="toggleReaction('${item.id}', 'unlike')" class="flex items-center gap-1 border ${unlikeBtnClass} text-[11px] font-extrabold px-2 py-1 rounded-lg transition">
+              <span>👎</span>
+              <span>${item.unlikes || 0}</span>
+            </button>
+
+            <!-- Comments Button -->
+            <button onclick="openCommentsModal('${item.id}')" class="flex items-center gap-1 bg-white hover:bg-amber-50 text-stone-800 border border-stone-300 text-[11px] font-extrabold px-2 py-1 rounded-lg transition">
+              <span>💬</span>
+              <span>${item.commentsCount || 0}</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            ${isWay2 ? `<span class="text-[10px] text-stone-400 font-bold animate-bounce hidden xs:inline">↑ స్వైప్</span>` : ""}
+            <!-- Share Button -->
+            <button onclick="shareStory('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+              <span>📲</span>
+              <span>షేర్</span>
+            </button>
+            ${
+              isAdminUnlocked && !item.id.startsWith("sample-")
+                ? `<button onclick="deleteStory('${item.id}')" class="bg-red-100 text-red-800 font-bold px-2 py-1 rounded-lg text-xs">🗑️</button>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // Card Template 1: Way2News Full-Screen Vertical Flip Card
+    function buildWay2NewsCard(item, idx, total) {
+      const hasMedia = item.image || item.video;
+      return `
+        <article class="way2-snap-card epaper-sheet flex flex-col justify-between border-b-4 border-stone-900 overflow-hidden relative">
+          <div class="w-full bg-stone-900/5 shrink-0">
+            ${
+              item.video
+                ? getVideoPlayerHtml(item.video, true)
+                : item.image
+                ? `<div onclick="openStory('${item.id}')" class="w-full bg-stone-950 flex items-center justify-center cursor-pointer">
+                     <img src="${item.image}" alt="" class="w-full h-auto max-h-[37dvh] object-contain mx-auto block" onerror="this.style.display='none'" />
+                   </div>`
+                : `<div class="h-3 bg-gradient-to-r from-red-900 via-red-700 to-amber-600"></div>`
+            }
+          </div>
+
+          <div class="flex-1 px-4 pt-3 pb-2 flex flex-col justify-between overflow-hidden">
+            <div class="space-y-2 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 epaper-double-rule">
+                <span class="text-[11px] font-extrabold text-red-900 tracking-tight">
+                  📍 ${item.mandal} • ${item.district.split(" ")[0]}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${item.breaking ? `<span class="bg-red-700 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">⚡ BREAKING</span>` : ""}
+                  <span class="text-[10px] font-extrabold text-stone-600 bg-stone-200/80 px-2 py-0.5 rounded-full">
+                    ${idx + 1} / ${total}
+                  </span>
+                </div>
+              </div>
+
+              <h2 onclick="openStory('${item.id}')" class="headline-serif text-[19px] sm:text-xl font-black text-stone-950 leading-[1.35] cursor-pointer hover:text-red-800">
+                ${item.title}
+              </h2>
+
+              <p onclick="openStory('${item.id}')" class="text-[13.5px] text-stone-800 leading-[1.65] ${hasMedia ? "line-clamp-5" : "line-clamp-10"} cursor-pointer font-normal">
+                ${item.body}
+              </p>
+            </div>
+
+            <div class="pt-2 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-stone-600 border-t border-stone-300 pt-1.5">
+                <span class="font-bold text-red-900 truncate max-w-[65%]">
+                  ${item.category} ${item.reporterName ? `• ✍️ ${item.reporterName}` : ""}
+                </span>
+                <button onclick="openStory('${item.id}')" class="font-extrabold text-red-800 underline">
+                  పూర్తి వార్త →
+                </button>
+              </div>
+
+              ${buildEngagementBarHtml(item, true)}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Card Template 2: Classic E-Paper Newspaper Clipping Card
+    function buildEPaperClippingCard(item, idx) {
+      return `
+        <article class="epaper-sheet rounded-xl border-2 border-stone-800 shadow-md overflow-hidden p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between epaper-double-rule text-[11px]">
+            <span class="font-black text-red-900 uppercase tracking-wide">
+              🗞️ ${item.district.split(" ")[0]} ఎడిషన్ • ${item.mandal}
+            </span>
+            <span class="font-bold text-stone-700">పేజీ #${idx + 1}</span>
+          </div>
+
+          <h2 onclick="openStory('${item.id}')" class="headline-serif text-lg sm:text-xl font-black text-stone-950 leading-snug cursor-pointer hover:text-red-800">
+            ${item.breaking ? `<span class="inline-block bg-red-700 text-white text-[10px] font-sans font-extrabold px-1.5 py-0.5 rounded mr-1 align-middle">బ్రేకింగ్</span>` : ""}
+            ${item.title}
+          </h2>
+
+          ${
+            item.image
+              ? `<div onclick="openStory('${item.id}')" class="border border-stone-400 bg-stone-100 p-1 rounded cursor-pointer">
+                   <img src="${item.image}" alt="" class="w-full h-auto max-h-[75vh] object-contain mx-auto block" onerror="this.style.display='none'" />
+                 </div>`
+              : ""
+          }
+          ${item.video ? getVideoPlayerHtml(item.video, false) : ""}
+
+          <p onclick="openStory('${item.id}')" class="text-[13px] text-stone-800 leading-relaxed whitespace-pre-line cursor-pointer">
+            ${item.body}
+          </p>
+
+          <div class="text-[11px] text-stone-600 font-bold">
+            ✍️ ${item.reporterName || "స్టాఫ్ రిపోర్టర్"} • 🕒 ${item.timeText}
+          </div>
+
+          ${buildEngagementBarHtml(item, false)}
+        </article>
       `;
     }
 
@@ -1372,7 +1184,6 @@
       const topAdSlot = document.getElementById("topAdSlot");
       const distVal = document.getElementById("districtFilter").value;
       const mandalVal = document.getElementById("mandalFilter").value;
-      const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
 
       const topAds = getActiveAdsForDistrict("top", distVal);
       topAdSlot.innerHTML = topAds.length > 0 ? renderAdCardHtml(topAds[0]) : "";
@@ -1383,23 +1194,15 @@
         const matchDist = distVal === "ALL" || item.district === distVal;
         const matchMandal = mandalVal === "ALL" || (item.mandal && item.mandal.toLowerCase() === mandalVal.toLowerCase());
         const matchCat = selectedCategory === "ALL" || item.category === selectedCategory;
-        const matchBreak = !onlyBreaking || item.breaking;
-        const matchSearch =
-          !searchVal ||
-          (item.title && item.title.toLowerCase().includes(searchVal)) ||
-          (item.mandal && item.mandal.toLowerCase().includes(searchVal)) ||
-          (item.district && item.district.toLowerCase().includes(searchVal));
-        return matchDist && matchMandal && matchCat && matchBreak && matchSearch;
+        return matchDist && matchMandal && matchCat;
       });
-
-      document.getElementById("newsCountBadge").textContent = `${filtered.length} వార్తలు`;
 
       if (filtered.length === 0) {
         feed.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-sm">
+          <div class="epaper-sheet m-3 rounded-2xl p-8 text-center border-2 border-stone-300 shadow-sm">
             <div class="text-3xl mb-2">📰</div>
-            <h3 class="font-bold text-gray-800 text-sm">ఈ విభాగంలో వార్తలు ఇంకా లేవు</h3>
-            <p class="text-xs text-gray-500 mt-1">వేరే జిల్లా/మండలం ఎంచుకోండి లేదా 'వార్త పంపండి' ద్వారా కొత్త వార్తను పంపండి.</p>
+            <h3 class="font-extrabold text-stone-900 text-sm">ఈ జిల్లా/మండలంలో వార్తలు ఇంకా లేవు</h3>
+            <p class="text-xs text-stone-600 mt-1">వేరే జిల్లా ఎంచుకోండి లేదా 'పంపండి' బటన్ ద్వారా మీ ఊరి వార్తను పంపండి.</p>
           </div>
         `;
         return;
@@ -1407,81 +1210,214 @@
 
       const chunks = [];
       filtered.forEach((item, idx) => {
-        const cardHtml = `
-          <article class="news-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
-            <div class="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-0.5 rounded-full">
-                📍 ${item.mandal} • ${item.district.split(" ")[0]}
-              </span>
-              ${item.breaking ? `<span class="bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">⚡ బ్రేకింగ్</span>` : ""}
-            </div>
-
-            ${
-              item.image
-                ? `<div onclick="openStory('${item.id}')" class="w-full bg-gray-950/5 cursor-pointer">
-                    <img src="${item.image}" alt="" class="w-full h-auto max-h-[75vh] object-contain mx-auto block" onerror="this.style.display='none'" />
-                  </div>`
-                : ""
-            }
-
-            <div class="p-4">
-              <div class="flex items-center justify-between text-[11px] text-gray-500 mb-1.5">
-                <span class="font-bold text-red-700">${item.category}</span>
-                <span>🕒 ${item.timeText || "ఇప్పుడే"}</span>
+        if (readerMode === "epaper") {
+          chunks.push(buildEPaperClippingCard(item, idx));
+          if (feedAds.length > 0 && (idx + 1) % 3 === 0) {
+            chunks.push(renderAdCardHtml(feedAds[Math.floor(idx / 3) % feedAds.length]));
+          }
+        } else {
+          chunks.push(buildWay2NewsCard(item, idx, filtered.length));
+          if (feedAds.length > 0 && (idx + 1) % 4 === 0) {
+            const adObj = feedAds[Math.floor(idx / 4) % feedAds.length];
+            chunks.push(`
+              <div class="way2-snap-card epaper-sheet flex flex-col justify-center p-4 border-b-4 border-amber-500">
+                ${renderAdCardHtml(adObj)}
+                <p class="text-center text-[11px] text-stone-500 font-bold mt-4 animate-bounce">↑ తదుపరి వార్త కోసం పైకి స్వైప్ చేయండి</p>
               </div>
-
-              <h2 onclick="openStory('${item.id}')" class="paper-headline text-[17px] font-normal text-gray-950 leading-snug cursor-pointer hover:text-red-700">
-                ${item.title}
-              </h2>
-
-              ${item.video ? getVideoPlayerHtml(item.video) : ""}
-
-              <p onclick="openStory('${item.id}')" class="text-xs text-gray-600 mt-1.5 line-clamp-3 leading-relaxed cursor-pointer">
-                ${item.body}
-              </p>
-
-              ${
-                item.reporterName
-                  ? `<div class="mt-2 text-[11px] text-gray-500 font-semibold">✍️ రిపోర్టర్: ${item.reporterName}</div>`
-                  : ""
-              }
-
-              <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-600">
-                <div class="flex items-center gap-3">
-                  <button onclick="likeStory('${item.id}')" class="flex items-center gap-1 hover:text-red-700 font-semibold">
-                    <span>👍</span>
-                    <span>${item.likes || 0}</span>
-                  </button>
-                  <span class="flex items-center gap-1 text-gray-400">
-                    <span>👁️</span>
-                    <span>${item.views || 1}</span>
-                  </span>
-                </div>
-
-                <div class="flex items-center gap-2">
-                  <button onclick="shareStory('${item.id}')" class="bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-lg hover:bg-emerald-100">
-                    WhatsApp షేర్
-                  </button>
-                  ${
-                    isAdminUnlocked && !item.id.startsWith("sample-")
-                      ? `<button onclick="deleteStory('${item.id}')" class="bg-red-50 text-red-700 font-bold px-2 py-1 rounded-lg">🗑️</button>`
-                      : ""
-                  }
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-        chunks.push(cardHtml);
-
-        if (feedAds.length > 0 && (idx + 1) % 3 === 0) {
-          const adObj = feedAds[Math.floor(idx / 3) % feedAds.length];
-          chunks.push(renderAdCardHtml(adObj));
+            `);
+          }
         }
       });
 
       feed.innerHTML = chunks.join("");
     }
+
+    // Smart Like / Unlike Toggle (Mutual Exclusive + Undoable)
+    window.toggleReaction = async (id, action) => {
+      const reactions = getUserReactions();
+      const prev = reactions[id] || null;
+
+      let likeDelta = 0;
+      let unlikeDelta = 0;
+      let nextState = null;
+
+      if (action === "like") {
+        if (prev === "like") {
+          likeDelta = -1;
+          nextState = null;
+        } else if (prev === "unlike") {
+          likeDelta = 1;
+          unlikeDelta = -1;
+          nextState = "like";
+        } else {
+          likeDelta = 1;
+          nextState = "like";
+        }
+      } else if (action === "unlike") {
+        if (prev === "unlike") {
+          unlikeDelta = -1;
+          nextState = null;
+        } else if (prev === "like") {
+          unlikeDelta = 1;
+          likeDelta = -1;
+          nextState = "unlike";
+        } else {
+          unlikeDelta = 1;
+          nextState = "unlike";
+        }
+      }
+
+      setUserReaction(id, nextState);
+
+      // Update local state immediately for snappy UI
+      const story = approvedNews.find((n) => n.id === id);
+      if (story) {
+        story.likes = Math.max(0, (story.likes || 0) + likeDelta);
+        story.unlikes = Math.max(0, (story.unlikes || 0) + unlikeDelta);
+      }
+      renderFeed();
+      if (activeStoryModalId === id) refreshStoryModalActions(id);
+
+      if (!id.startsWith("sample-")) {
+        try {
+          const updates = {};
+          if (likeDelta !== 0) updates.likes = increment(likeDelta);
+          if (unlikeDelta !== 0) updates.unlikes = increment(unlikeDelta);
+          await updateDoc(doc(db, "telangana_spotlight_news", id), updates);
+        } catch (e) {}
+      }
+    };
+
+    // Real-time Comments System
+    let sampleComments = [
+      { author: "కట్ల వేణు", text: "తెలంగాణ 33 జిల్లాల వార్తలు E-Paper మరియు Way2News లుక్‌లో చాలా బాగున్నాయి!", timeText: "ఇప్పుడే" }
+    ];
+
+    window.openCommentsModal = (id) => {
+      activeCommentStoryId = id;
+      const story = approvedNews.find((n) => n.id === id);
+      document.getElementById("commentStoryTitle").textContent = story ? story.title : "";
+      document.getElementById("commentModalCount").textContent = story ? (story.commentsCount || 0) : 0;
+
+      const modal = document.getElementById("commentsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (unsubscribeComments) {
+        unsubscribeComments();
+        unsubscribeComments = null;
+      }
+
+      if (id.startsWith("sample-")) {
+        renderCommentsList(sampleComments);
+        return;
+      }
+
+      const commentsSubCol = collection(db, "telangana_spotlight_news", id, "comments");
+      unsubscribeComments = onSnapshot(
+        query(commentsSubCol, orderBy("createdAt", "desc")),
+        (snap) => {
+          const list = snap.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              ...data,
+              timeText: formatTime(data.createdAt)
+            };
+          });
+          document.getElementById("commentModalCount").textContent = list.length;
+          renderCommentsList(list);
+        },
+        () => {
+          renderCommentsList([]);
+        }
+      );
+    };
+
+    window.closeCommentsModal = () => {
+      activeCommentStoryId = null;
+      if (unsubscribeComments) {
+        unsubscribeComments();
+        unsubscribeComments = null;
+      }
+      const modal = document.getElementById("commentsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    function renderCommentsList(comments) {
+      const container = document.getElementById("commentsListContainer");
+      if (!comments || comments.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-2xl mb-1">💬</div>
+            <p class="text-xs font-bold text-stone-700">ఇంకా ఎవరూ కామెంట్ చేయలేదు</p>
+            <p class="text-[11px] text-stone-500 mt-0.5">మొదటి కామెంట్ మీరే రాయండి!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = comments
+        .map(
+          (c) => `
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold text-red-900">👤 ${c.author || "పాఠకుడు"}</span>
+              <span class="text-stone-400 font-semibold">${c.timeText || "ఇప్పుడే"}</span>
+            </div>
+            <p class="text-xs text-stone-800 leading-relaxed">${c.text}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.submitComment = async (e) => {
+      e.preventDefault();
+      if (!activeCommentStoryId) return;
+      const authorInp = document.getElementById("commentAuthorName");
+      const textInp = document.getElementById("commentTextInput");
+      const btn = document.getElementById("commentSubmitBtn");
+
+      const author = authorInp.value.trim() || "తెలంగాణ పాఠకుడు";
+      const text = textInp.value.trim();
+      if (!text) return;
+
+      btn.disabled = true;
+      btn.textContent = "...";
+
+      try {
+        if (activeCommentStoryId.startsWith("sample-")) {
+          sampleComments.unshift({ author, text, timeText: "ఇప్పుడే" });
+          const s = approvedNews.find((n) => n.id === activeCommentStoryId);
+          if (s) s.commentsCount = sampleComments.length;
+          document.getElementById("commentModalCount").textContent = sampleComments.length;
+          renderCommentsList(sampleComments);
+          renderFeed();
+          textInp.value = "";
+          return;
+        }
+
+        const commentsSubCol = collection(db, "telangana_spotlight_news", activeCommentStoryId, "comments");
+        await addDoc(commentsSubCol, {
+          author,
+          text,
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, "telangana_spotlight_news", activeCommentStoryId), {
+          commentsCount: increment(1)
+        });
+
+        textInp.value = "";
+      } catch (err) {
+        alert("కామెంట్ పంపడంలో లోపం: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "పంపు";
+      }
+    };
 
     function renderPendingQueue() {
       const container = document.getElementById("pendingListContainer");
@@ -1492,7 +1428,6 @@
           <div class="text-center py-8 bg-gray-50 rounded-2xl border border-gray-200">
             <div class="text-2xl mb-1">✅</div>
             <p class="text-xs font-bold text-gray-700">ప్రస్తుతం పెండింగ్ వార్తలు ఏవీ లేవు</p>
-            <p class="text-[11px] text-gray-500 mt-0.5">పబ్లిక్ వార్తలు పంపిన వెంటనే ఇక్కడ కనిపిస్తాయి.</p>
           </div>
         `;
         return;
@@ -1503,26 +1438,22 @@
           (item) => `
           <div class="border border-amber-300 bg-amber-50/40 rounded-2xl p-3 space-y-2 shadow-sm">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-extrabold text-red-700">📍 ${item.mandal}, ${item.district.split(" ")[0]}</span>
+              <span class="font-extrabold text-red-800">📍 ${item.mandal}, ${item.district.split(" ")[0]}</span>
               <span class="bg-amber-200 text-amber-950 font-bold px-2 py-0.5 rounded-full">⏳ Pending</span>
             </div>
-
             <div class="text-[11px] text-gray-700 font-semibold">
               👤 పంపినవారు: <b>${item.reporterName || "Citizen"}</b> ${item.reporterPhone ? `(${item.reporterPhone})` : ""} • ${item.timeText}
             </div>
-
             ${item.image ? `<img src="${item.image}" class="w-full h-auto max-h-64 object-contain rounded-xl border border-gray-200 bg-white" />` : ""}
-            ${item.video ? getVideoPlayerHtml(item.video) : ""}
-
-            <h4 class="text-sm font-extrabold text-gray-900">${item.title}</h4>
+            ${item.video ? getVideoPlayerHtml(item.video, true) : ""}
+            <h4 class="text-sm font-extrabold text-gray-900 headline-serif">${item.title}</h4>
             <p class="text-xs text-gray-700 leading-relaxed whitespace-pre-line">${item.body}</p>
-
             <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-amber-200/70">
               <button onclick="approvePendingStory('${item.id}', false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-xl text-[11px] shadow">
                 ✅ Approve
               </button>
               <button onclick="approvePendingStory('${item.id}', true)" class="bg-amber-500 hover:bg-amber-600 text-red-950 font-extrabold py-2 rounded-xl text-[11px] shadow">
-                ⚡ Breaking + Live
+                ⚡ Breaking
               </button>
               <button onclick="deleteStory('${item.id}')" class="bg-red-100 hover:bg-red-200 text-red-800 font-extrabold py-2 rounded-xl text-[11px]">
                 ❌ Reject
@@ -1541,7 +1472,6 @@
         listEl.innerHTML = `<p class="text-xs text-gray-500">ఇంకా ఏ యాడ్స్ జోడించలేదు.</p>`;
         return;
       }
-
       listEl.innerHTML = allAds
         .map(
           (ad) => `
@@ -1606,6 +1536,8 @@
           video: videoUrl,
           breaking: false,
           likes: 0,
+          unlikes: 0,
+          commentsCount: 0,
           views: 1,
           createdAt: serverTimestamp()
         });
@@ -1640,47 +1572,48 @@
 
     window.setCategory = (cat) => {
       selectedCategory = cat;
-      onlyBreaking = false;
       document.querySelectorAll(".cat-chip").forEach((btn) => {
         if (btn.dataset.cat === cat) {
-          btn.className = "cat-chip active bg-red-700 text-white text-xs font-bold px-3 py-1 rounded-full shrink-0";
+          btn.className = "cat-chip active bg-red-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0";
         } else {
-          btn.className = "cat-chip bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full shrink-0";
+          btn.className = "cat-chip bg-stone-100 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0";
         }
       });
-      renderFeed();
-    };
-
-    window.filterBreakingOnly = () => {
-      onlyBreaking = !onlyBreaking;
       renderFeed();
     };
 
     window.resetFilters = () => {
       document.getElementById("districtFilter").value = "ALL";
       document.getElementById("mandalFilter").innerHTML = `<option value="ALL">🏘️ అన్ని మండలాలు</option>`;
-      document.getElementById("searchInput").value = "";
       window.setCategory("ALL");
     };
+
+    function refreshStoryModalActions(id) {
+      const story = approvedNews.find((n) => n.id === id);
+      const wrap = document.getElementById("modalEngagementWrap");
+      if (story && wrap) {
+        wrap.innerHTML = buildEngagementBarHtml(story, false);
+      }
+    }
 
     window.openStory = async (id) => {
       const story = approvedNews.find((n) => n.id === id);
       if (!story) return;
+      activeStoryModalId = id;
 
-      document.getElementById("modalLocation").textContent = `📍 ${story.mandal}, ${story.district}`;
+      document.getElementById("modalLocation").textContent = `🗞️ ${story.mandal} • ${story.district.split(" ")[0]}`;
       document.getElementById("modalContent").innerHTML = `
-        ${story.image ? `<img src="${story.image}" class="w-full h-auto max-h-[80vh] object-contain rounded-xl bg-gray-100 mx-auto block" />` : ""}
-        <div class="flex items-center justify-between text-xs text-gray-500">
-          <span class="font-bold text-red-700">${story.category}</span>
+        <div class="epaper-double-rule flex items-center justify-between text-[11px] font-bold text-stone-600">
+          <span class="text-red-900">${story.category}</span>
           <span>🕒 ${story.timeText || "ఇప్పుడే"}</span>
         </div>
-        <h2 class="paper-headline text-xl font-normal text-gray-950 leading-snug">${story.title}</h2>
-        ${story.reporterName ? `<div class="text-xs text-gray-500 font-semibold">✍️ రిపోర్టర్: ${story.reporterName}</div>` : ""}
-        ${story.video ? getVideoPlayerHtml(story.video) : ""}
-        <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">${story.body}</p>
-        <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
-          <button onclick="likeStory('${story.id}')" class="bg-gray-100 px-3 py-1.5 rounded-lg text-xs font-bold">👍 లైక్ (${story.likes || 0})</button>
-          <button onclick="shareStory('${story.id}')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold">WhatsApp లో షేర్ చేయండి</button>
+        <h2 class="headline-serif text-xl font-black text-stone-950 leading-snug">${story.title}</h2>
+        ${story.reporterName ? `<div class="text-xs text-stone-600 font-bold">✍️ రిపోర్టర్: ${story.reporterName}</div>` : ""}
+        ${story.image ? `<div class="border border-stone-400 p-1 bg-white rounded"><img src="${story.image}" class="w-full h-auto max-h-[80vh] object-contain mx-auto block" /></div>` : ""}
+        ${story.video ? getVideoPlayerHtml(story.video, false) : ""}
+        <p class="text-[15px] text-stone-900 leading-[1.8] whitespace-pre-line">${story.body}</p>
+        <div id="modalEngagementWrap" class="pt-2">
+          ${buildEngagementBarHtml(story, false)}
         </div>
       `;
 
@@ -1696,79 +1629,32 @@
     };
 
     window.closeStoryModal = () => {
+      activeStoryModalId = null;
       const modal = document.getElementById("storyModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     };
 
-    window.likeStory = async (id) => {
-      if (id.startsWith("sample-")) {
-        const s = approvedNews.find((n) => n.id === id);
-        if (s) s.likes = (s.likes || 0) + 1;
-        renderFeed();
-        return;
-      }
-      try {
-        await updateDoc(doc(db, "telangana_spotlight_news", id), { likes: increment(1) });
-      } catch (e) {}
-    };
-
-    window.shareStory = async (id) => {
+    window.shareStory = (id) => {
       const story = approvedNews.find((n) => n.id === id);
       if (!story) return;
-
-      const repInfo = story.reporterName
-        ? `✍️ రిపోర్టర్: ${story.reporterName}${story.reporterPhone ? " (" + story.reporterPhone + ")" : ""}`
-        : "";
-
-      const text = `*తెలంగాణ Spotlight* 📰
+      const text = `*తెలంగాణ Spotlight E-Paper* 📰
 📍 ${story.mandal}, ${story.district}
 
 *${story.title}*
+${story.body.slice(0, 140)}...
 
-${story.body}
-
-${repInfo}
-మరిన్ని వార్తల కోసం: ${window.location.href}`;
-
-      const paperFile = await generateNewsPaperClippingFile(story);
-
+పూర్తి వార్తల కోసం:
+${window.location.href}`;
       if (navigator.share) {
-        try {
-          if (paperFile && navigator.canShare && navigator.canShare({ files: [paperFile] })) {
-            await navigator.share({
-              title: story.title,
-              text,
-              files: [paperFile]
-            });
-            return;
-          }
-          await navigator.share({
-            title: story.title,
-            text,
-            url: window.location.href
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+        navigator.share({ title: story.title, text, url: window.location.href });
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
       }
-
-      if (paperFile) {
-        const dlUrl = URL.createObjectURL(paperFile);
-        const a = document.createElement("a");
-        a.href = dlUrl;
-        a.download = paperFile.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
-      }
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
     };
 
     window.shareApp = () => {
-      const text = `*తెలంగాణ Spotlight* — తెలంగాణ 33 జిల్లాల లోకల్ న్యూస్ పేపర్! మీ ఊరు, మండలం తాజా వార్తల కోసం ఇప్పుడే ఓపెన్ చేయండి:
+      const text = `*తెలంగాణ Spotlight* — తెలంగాణ 33 జిల్లాల ప్రీమియం E-Paper & Short News! ఇప్పుడే ఓపెన్ చేయండి:
 ${window.location.href}`;
       if (navigator.share) {
         navigator.share({ title: "తెలంగాణ Spotlight", text, url: window.location.href });
@@ -1823,13 +1709,13 @@ ${window.location.href}`;
         tabAds.className = "py-2 rounded-lg text-[10px] font-extrabold bg-amber-500 text-red-950 shadow";
       } else if (tab === "news") {
         publishForm.classList.remove("hidden");
-        tabNews.className = "py-2 rounded-lg text-[10px] font-extrabold bg-red-700 text-white shadow";
+        tabNews.className = "py-2 rounded-lg text-[10px] font-extrabold bg-red-800 text-white shadow";
       } else if (tab === "logo") {
         logoSection.classList.remove("hidden");
-        tabLogo.className = "py-2 rounded-lg text-[10px] font-extrabold bg-red-700 text-white shadow";
+        tabLogo.className = "py-2 rounded-lg text-[10px] font-extrabold bg-red-800 text-white shadow";
       } else {
         pendingSection.classList.remove("hidden");
-        tabPending.className = "py-2 rounded-lg text-[10px] font-extrabold bg-red-700 text-white shadow flex items-center justify-center gap-1";
+        tabPending.className = "py-2 rounded-lg text-[10px] font-extrabold bg-red-800 text-white shadow flex items-center justify-center gap-1";
       }
     };
 
@@ -1877,6 +1763,8 @@ ${window.location.href}`;
           video: videoUrl,
           breaking: document.getElementById("newsBreaking").checked,
           likes: 0,
+          unlikes: 0,
+          commentsCount: 0,
           views: 1,
           createdAt: serverTimestamp()
         });
@@ -1945,15 +1833,15 @@ ${window.location.href}`;
       } catch (e) {}
     };
 
-    const paperLogoSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23b91c1c'/><rect x='88' y='96' width='304' height='320' rx='28' fill='%23fffbeb'/><path d='M392 144h24a24 24 0 0 1 24 24v224a36 36 0 0 1-36 36H136' fill='none' stroke='%23fbbf24' stroke-width='20' stroke-linecap='round'/><rect x='128' y='136' width='224' height='58' rx='12' fill='%23b91c1c'/><text x='240' y='176' text-anchor='middle' font-size='40' font-weight='900' fill='%23fbbf24' font-family='sans-serif'>SPOTLIGHT</text><rect x='128' y='218' width='96' height='86' rx='12' fill='%23f59e0b'/><line x1='248' y1='232' x2='352' y2='232' stroke='%237f1d1d' stroke-width='16' stroke-linecap='round'/><line x1='248' y1='262' x2='352' y2='262' stroke='%237f1d1d' stroke-width='16' stroke-linecap='round'/><line x1='248' y1='292' x2='324' y2='292' stroke='%237f1d1d' stroke-width='16' stroke-linecap='round'/><line x1='128' y1='334' x2='352' y2='334' stroke='%23991b1b' stroke-width='16' stroke-linecap='round'/><line x1='128' y1='368' x2='296' y2='368' stroke='%23991b1b' stroke-width='16' stroke-linecap='round'/></svg>`;
+    const paperLogoSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23991b1b'/><rect x='88' y='96' width='304' height='320' rx='28' fill='%23fffbeb'/><path d='M392 144h24a24 24 0 0 1 24 24v224a36 36 0 0 1-36 36H136' fill='none' stroke='%23fbbf24' stroke-width='20' stroke-linecap='round'/><rect x='128' y='136' width='224' height='58' rx='12' fill='%23991b1b'/><text x='240' y='176' text-anchor='middle' font-size='40' font-weight='900' fill='%23fbbf24' font-family='sans-serif'>SPOTLIGHT</text><rect x='128' y='218' width='96' height='86' rx='12' fill='%23f59e0b'/><line x1='248' y1='232' x2='352' y2='232' stroke='%237f1d1d' stroke-width='16' stroke-linecap='round'/><line x1='248' y1='262' x2='352' y2='262' stroke='%237f1d1d' stroke-width='16' stroke-linecap='round'/><line x1='248' y1='292' x2='324' y2='292' stroke='%237f1d1d' stroke-width='16' stroke-linecap='round'/><line x1='128' y1='334' x2='352' y2='334' stroke='%23991b1b' stroke-width='16' stroke-linecap='round'/><line x1='128' y1='368' x2='296' y2='368' stroke='%23991b1b' stroke-width='16' stroke-linecap='round'/></svg>`;
     const manifestObj = {
       name: "తెలంగాణ Spotlight",
       short_name: "తెలంగాణ Spotlight",
-      description: "తెలంగాణ 33 జిల్లాల లోకల్ న్యూస్ పేపర్",
+      description: "తెలంగాణ 33 జిల్లాల ప్రీమియం E-Paper & Short News",
       start_url: "./",
       display: "standalone",
-      background_color: "#ffffff",
-      theme_color: "#b91c1c",
+      background_color: "#fffdf8",
+      theme_color: "#991b1b",
       icons: [
         {
           src: `data:image/svg+xml,${paperLogoSvg}`,
@@ -1964,21 +1852,6 @@ ${window.location.href}`;
     };
     const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
     document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
-
-    let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("installBtn").classList.remove("hidden");
-    });
-
-    window.installPWA = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("installBtn").classList.add("hidden");
-    };
   </script>
 </body>
 </html>
