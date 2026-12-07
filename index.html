@@ -678,25 +678,45 @@
             if (!firebaseConfig) return;
             try {
                 const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
                 auth = getAuth(app);
-
+                db = getFirestore(app);
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
+                    await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                    await signInAnonymously(auth);
                 }
-
+                currentUser = auth.currentUser;
                 listenToLiveNews();
                 listenToLiveAds();
-                const badge = document.getElementById('liveCloudBadge');
-                if (badge) {
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE PUBLIC`;
-                }
             } catch (err) {
                 console.error("Cloud DB connection error:", err);
+            }
+        }
+
+        const STORAGE_NEWS_KEY = 'ts_spotlight_news_v1';
+        const STORAGE_ADS_KEY = 'ts_spotlight_ads_v1';
+
+        function loadSavedData() {
+            try {
+                const savedNews = localStorage.getItem(STORAGE_NEWS_KEY);
+                const savedAds = localStorage.getItem(STORAGE_ADS_KEY);
+                if (savedNews) {
+                    newsArticles = JSON.parse(savedNews);
+                }
+                if (savedAds) {
+                    sponsoredAds = JSON.parse(savedAds);
+                }
+            } catch (e) {
+                console.error("Storage load error:", e);
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_NEWS_KEY, JSON.stringify(newsArticles));
+                localStorage.setItem(STORAGE_ADS_KEY, JSON.stringify(sponsoredAds));
+            } catch (e) {
+                console.error("Storage save error:", e);
             }
         }
 
@@ -1328,16 +1348,8 @@
         let userLikes = new Set();
         let userUnlikes = new Set();
 
-        // Initial News Data (Live synced with Cloud Database)
+        // Initial News Data (Live synced with Cloud Database + Local Backup)
         let newsArticles = [];
-
-        function loadSavedData() {
-            // Live Cloud Sync handles loading data across all devices
-        }
-
-        function saveDataToStorage() {
-            // Live Cloud Sync handles saving data across all devices
-        }
 
         // ==================== PWA MANIFEST SETUP FOR MOBILE INSTALL ====================
         function setupMobilePWAManifest() {
@@ -1367,6 +1379,7 @@
 
         // ==================== 3. INITIALIZATION & DROPDOWNS ====================
         window.onload = async function () {
+            loadSavedData();
             setupMobilePWAManifest();
             lucide.createIcons();
             populateDistrictDropdowns();
@@ -1840,25 +1853,25 @@
 
             if (db && currentUser) {
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sponsored_ads', adId), newAd);
-            } else {
-                sponsoredAds.unshift(newAd);
-                renderTopAds();
-                renderNewsFeed();
             }
+            sponsoredAds.unshift(newAd);
+            saveDataToStorage();
+            renderTopAds();
+            renderNewsFeed();
 
             event.target.reset();
             closeAdModal();
-            showToast("మీ ప్రకటన (Ad) లైవ్‌లో అందరికీ పబ్లిష్ చేయబడింది!");
+            showToast("మీ ప్రకటన (Ad) పబ్లిష్ చేయబడింది!");
         }
 
         async function deleteAd(id) {
             if (db && currentUser) {
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sponsored_ads', id));
-            } else {
-                sponsoredAds = sponsoredAds.filter(a => a.id !== id);
-                renderTopAds();
-                renderNewsFeed();
             }
+            sponsoredAds = sponsoredAds.filter(a => a.id !== id);
+            saveDataToStorage();
+            renderTopAds();
+            renderNewsFeed();
             showToast("ప్రకటన (Ad) తొలగించబడింది!");
         }
 
@@ -2168,9 +2181,9 @@
                     };
                     if (db && currentUser) {
                         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', editId), updatedFields);
-                    } else {
-                        newsArticles[idx] = { ...newsArticles[idx], ...updatedFields };
                     }
+                    newsArticles[idx] = { ...newsArticles[idx], ...updatedFields };
+                    saveDataToStorage();
                     showToast("వార్త విజయవంతంగా అప్‌డేట్ చేయబడింది!");
                 }
             } else {
@@ -2198,9 +2211,9 @@
                 };
                 if (db && currentUser) {
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', newsId), newArticle);
-                } else {
-                    newsArticles.unshift(newArticle);
                 }
+                newsArticles.unshift(newArticle);
+                saveDataToStorage();
                 showToast("మీ వార్త పంపబడింది! Admin Approval తర్వాత పబ్లిక్ అందరికీ కనిపిస్తుంది.");
             }
 
@@ -2280,24 +2293,24 @@
                 };
                 if (db && currentUser) {
                     await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id), updates);
-                } else {
-                    article.status = updates.status;
-                    article.timestamp = updates.timestamp;
                 }
+                article.status = updates.status;
+                article.timestamp = updates.timestamp;
+                saveDataToStorage();
                 updateAdminCounts();
                 setAdminTab('published');
-                showToast("వార్త ఆమోదించబడింది! తెలంగాణలో ఉన్న పబ్లిక్ అందరికీ లైవ్‌లో కనిపిస్తుంది.");
+                showToast("వార్త ఆమోదించబడింది! పబ్లిక్ ఫీడ్‌లో పబ్లిష్ అయింది.");
             }
         }
 
         async function deleteNews(id) {
             if (db && currentUser) {
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id));
-            } else {
-                newsArticles = newsArticles.filter(a => a.id !== id);
-                updateAdminCounts();
-                renderNewsFeed();
             }
+            newsArticles = newsArticles.filter(a => a.id !== id);
+            saveDataToStorage();
+            updateAdminCounts();
+            renderNewsFeed();
             showToast("వార్త తొలగించబడింది (Deleted)!");
         }
 
