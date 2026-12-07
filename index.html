@@ -40,10 +40,16 @@
     <!-- Top Navigation Bar -->
     <header class="gradient-header text-white sticky top-0 z-40 shadow-lg">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetFilters()">
-                <div class="bg-white text-pink-600 p-2 rounded-xl shadow-md">
-                    <i data-lucide="radio" class="w-6 h-6 animate-pulse"></i>
+            <!-- Brand Logo (Custom Telangana Spotlight DP) -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-pink-500 p-0.5 shadow-lg shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex flex-col items-center justify-center relative overflow-hidden">
+                        <span class="text-[9px] font-black tracking-widest text-amber-400 leading-none">TS</span>
+                        <span class="text-sm sm:text-base font-black text-white leading-tight tracking-tighter">LIVE</span>
+                        <span class="w-4 h-0.5 bg-pink-500 rounded-full mt-0.5"></span>
+                    </div>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 border-2 border-pink-900 rounded-full animate-ping"></span>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 border-2 border-pink-900 rounded-full"></span>
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">తెలంగాణ <span class="text-amber-300">Spotlight</span></h1>
@@ -51,8 +57,12 @@
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Action Buttons & Live Public Status on Side -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span id="liveCloudBadge" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE PUBLIC
+                </span>
+
                 <!-- App Download Button -->
                 <button onclick="openAppDownloadModal()" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-2 rounded-full text-xs sm:text-sm shadow-md transition transform active:scale-95">
                     <i data-lucide="download" class="w-4 h-4"></i>
@@ -573,8 +583,12 @@
                 <button onclick="closeAppDownloadModal()" class="absolute top-4 right-4 text-white/80 hover:text-white">
                     <i data-lucide="x" class="w-6 h-6"></i>
                 </button>
-                <div class="w-16 h-16 bg-white text-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <i data-lucide="smartphone" class="w-9 h-9"></i>
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-pink-500 p-1 mx-auto mb-3 shadow-xl">
+                    <div class="w-full h-full bg-slate-950 rounded-[20px] flex flex-col items-center justify-center">
+                        <span class="text-xs font-black tracking-widest text-amber-400">TS</span>
+                        <span class="text-xl font-black text-white leading-none">LIVE</span>
+                        <span class="text-[9px] font-bold text-pink-400 mt-1">SPOTLIGHT</span>
+                    </div>
                 </div>
                 <h3 class="text-xl font-extrabold">తెలంగాణ Spotlight మొబైల్ యాప్</h3>
                 <p class="text-xs text-pink-100 mt-1">Android & iPhone లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి</p>
@@ -648,7 +662,120 @@
         <span id="toastMessage">సందేశం</span>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==================== CLOUD DATABASE SETUP ====================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'telangana-spotlight-live';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        async function initCloudDatabase() {
+            if (!firebaseConfig) return;
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                listenToLiveNews();
+                listenToLiveAds();
+                const badge = document.getElementById('liveCloudBadge');
+                if (badge) {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE PUBLIC`;
+                }
+            } catch (err) {
+                console.error("Cloud DB connection error:", err);
+            }
+        }
+
+        function listenToLiveNews() {
+            if (!db || !currentUser) return;
+            const newsCol = collection(db, 'artifacts', appId, 'public', 'data', 'news_articles');
+            onSnapshot(newsCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach(docSnap => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                newsArticles = items;
+                updateAdminCounts();
+                renderNewsFeed();
+                if (currentArticleId) {
+                    const activeArt = newsArticles.find(a => a.id === currentArticleId);
+                    if (activeArt) {
+                        updateModalReactionsUI(activeArt);
+                        renderCommentsList(activeArt);
+                    }
+                }
+            }, (error) => {
+                console.error("News sync error:", error);
+            });
+        }
+
+        function listenToLiveAds() {
+            if (!db || !currentUser) return;
+            const adsCol = collection(db, 'artifacts', appId, 'public', 'data', 'sponsored_ads');
+            onSnapshot(adsCol, (snapshot) => {
+                const ads = [];
+                snapshot.forEach(docSnap => {
+                    ads.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                ads.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                sponsoredAds = ads;
+                renderTopAds();
+                renderNewsFeed();
+            }, (error) => {
+                console.error("Ads sync error:", error);
+            });
+        }
+
+        function fileToCompressedDataUrl(file, maxWidth = 850) {
+            return new Promise((resolve) => {
+                if (!file) return resolve(null);
+                if (file.type.startsWith('video/')) {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(file);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
         // ==================== 1. TELANGANA 33 DISTRICTS, ALL MAJOR MANDALS & VILLAGES DATA ====================
         const telanganaLocations = {
             "హైదరాబాద్ (Hyderabad)": {
@@ -1201,12 +1328,32 @@
         let userLikes = new Set();
         let userUnlikes = new Set();
 
-        // Initial News Data (Completely empty - only your approved news will appear)
+        // Initial News Data (Saved automatically in LocalStorage so published news never disappear)
         let newsArticles = [];
+
+        function loadSavedData() {
+            try {
+                const savedNews = localStorage.getItem('ts_spotlight_news');
+                const savedAds = localStorage.getItem('ts_spotlight_ads');
+                if (savedNews) newsArticles = JSON.parse(savedNews);
+                if (savedAds) sponsoredAds = JSON.parse(savedAds);
+            } catch (e) {
+                console.error("Storage load error:", e);
+            }
+        // Initial News Data (Live synced with Cloud Database)
+        let newsArticles = [];
+
+        function loadSavedData() {
+            // Live Cloud Sync handles loading data across all devices
+        }
+
+        function saveDataToStorage() {
+            // Live Cloud Sync handles saving data across all devices
+        }
 
         // ==================== PWA MANIFEST SETUP FOR MOBILE INSTALL ====================
         function setupMobilePWAManifest() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#db2777"/><circle cx="256" cy="256" r="120" fill="#ffffff"/><circle cx="256" cy="256" r="55" fill="#f59e0b"/></svg>`;
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#db2777"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#bg)"/><rect x="36" y="36" width="440" height="440" rx="90" fill="none" stroke="#fbbf24" stroke-width="18"/><text x="256" y="195" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="85" fill="#fbbf24">TS</text><text x="256" y="325" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="130" fill="#ffffff">LIVE</text><rect x="156" y="365" width="200" height="16" rx="8" fill="#ec4899"/></svg>`;
             const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
             const manifest = {
@@ -1231,7 +1378,7 @@
         }
 
         // ==================== 3. INITIALIZATION & DROPDOWNS ====================
-        window.onload = function () {
+        window.onload = async function () {
             setupMobilePWAManifest();
             lucide.createIcons();
             populateDistrictDropdowns();
@@ -1239,6 +1386,7 @@
             updateAdminCounts();
             renderTopAds();
             renderNewsFeed();
+            await initCloudDatabase();
         };
 
         // ==================== DISTRICT & MANDAL VISUAL DIRECTORY FOR PUBLIC ====================
@@ -1674,11 +1822,13 @@
         function handleAdImagePreview(event) {
             const file = event.target.files[0];
             if (file) {
-                tempAdImage = URL.createObjectURL(file);
+                fileToCompressedDataUrl(file, 800).then(dataUrl => {
+                    tempAdImage = dataUrl;
+                });
             }
         }
 
-        function handleAdSubmit(event) {
+        async function handleAdSubmit(event) {
             event.preventDefault();
             if (!isAdminMode) {
                 showToast("అనుమతి లేదు! Admin Login అవసరం.");
@@ -1689,26 +1839,38 @@
             const district = document.getElementById('adDistrict').value;
             const contact = document.getElementById('adContact').value.trim();
 
-            sponsoredAds.unshift({
-                id: "ad_" + Date.now(),
+            const adId = "ad_" + Date.now();
+            const newAd = {
+                id: adId,
                 title,
                 desc,
                 district,
                 contact,
+                createdAt: Date.now(),
                 imageUrl: tempAdImage || "https://placehold.co/800x450/f59e0b/1e293b?text=Telangana+Spotlight+Ad"
-            });
+            };
+
+            if (db && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sponsored_ads', adId), newAd);
+            } else {
+                sponsoredAds.unshift(newAd);
+                renderTopAds();
+                renderNewsFeed();
+            }
 
             event.target.reset();
             closeAdModal();
-            renderTopAds();
-            renderNewsFeed();
-            showToast("మీ ప్రకటన (Ad) విజయవంతంగా పబ్లిష్ చేయబడింది!");
+            showToast("మీ ప్రకటన (Ad) లైవ్‌లో అందరికీ పబ్లిష్ చేయబడింది!");
         }
 
-        function deleteAd(id) {
-            sponsoredAds = sponsoredAds.filter(a => a.id !== id);
-            renderTopAds();
-            renderNewsFeed();
+        async function deleteAd(id) {
+            if (db && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sponsored_ads', id));
+            } else {
+                sponsoredAds = sponsoredAds.filter(a => a.id !== id);
+                renderTopAds();
+                renderNewsFeed();
+            }
             showToast("ప్రకటన (Ad) తొలగించబడింది!");
         }
 
@@ -1941,13 +2103,14 @@
             if (!file) return;
 
             const isVideo = file.type.startsWith('video/');
-            const objectUrl = URL.createObjectURL(file);
-
-            tempMediaData = {
-                type: isVideo ? 'video' : 'image',
-                url: objectUrl
-            };
-            renderMediaPreviewBox();
+            fileToCompressedDataUrl(file, 900).then(dataUrl => {
+                if (!dataUrl) return;
+                tempMediaData = {
+                    type: isVideo ? 'video' : 'image',
+                    url: dataUrl
+                };
+                renderMediaPreviewBox();
+            });
         }
 
         function renderMediaPreviewBox() {
@@ -1976,13 +2139,7 @@
         }
 
         function resetMediaPreview() {
-            document.getElementById('mediaUploadPlaceholder').classList.remove('hidden');
-            const container = document.getElementById('mediaPreviewContainer');
-            container.classList.add('hidden');
-            container.innerHTML = '';
-        }
-
-        function handleNewsSubmit(event) {
+        async function handleNewsSubmit(event) {
             event.preventDefault();
 
             const editId = document.getElementById('editNewsId').value;
@@ -1997,11 +2154,9 @@
             const isTrending = document.getElementById('formIsTrending').checked;
 
             if (editId) {
-                // Update existing article
                 const idx = newsArticles.findIndex(a => a.id === editId);
                 if (idx !== -1) {
-                    newsArticles[idx] = {
-                        ...newsArticles[idx],
+                    const updatedFields = {
                         district,
                         mandal,
                         village,
@@ -2014,12 +2169,17 @@
                         mediaType: tempMediaData ? tempMediaData.type : newsArticles[idx].mediaType,
                         mediaUrl: tempMediaData ? tempMediaData.url : newsArticles[idx].mediaUrl
                     };
+                    if (db && currentUser) {
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', editId), updatedFields);
+                    } else {
+                        newsArticles[idx] = { ...newsArticles[idx], ...updatedFields };
+                    }
                     showToast("వార్త విజయవంతంగా అప్‌డేట్ చేయబడింది!");
                 }
             } else {
-                // Create new pending article
+                const newsId = "news_" + Date.now();
                 const newArticle = {
-                    id: "news_" + Date.now(),
+                    id: newsId,
                     status: "pending", // Requires Admin approval
                     district,
                     mandal,
@@ -2030,6 +2190,7 @@
                     isBreaking,
                     isTrending,
                     author,
+                    createdAt: Date.now(),
                     timestamp: "ఇప్పుడే",
                     mediaType: tempMediaData ? tempMediaData.type : "image",
                     mediaUrl: tempMediaData ? tempMediaData.url : "https://placehold.co/800x450/be185d/ffffff?text=Telangana+Spotlight",
@@ -2038,8 +2199,12 @@
                     unlikes: 0,
                     comments: []
                 };
-                newsArticles.unshift(newArticle);
-                showToast("మీ వార్త పంపబడింది! Admin Approval తర్వాత పబ్లిష్ అవుతుంది.");
+                if (db && currentUser) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', newsId), newArticle);
+                } else {
+                    newsArticles.unshift(newArticle);
+                }
+                showToast("మీ వార్త పంపబడింది! Admin Approval తర్వాత పబ్లిక్ అందరికీ కనిపిస్తుంది.");
             }
 
             closePostModal();
@@ -2100,30 +2265,33 @@
             const pubBtn = document.getElementById('tabPublished');
 
             if (tab === 'pending') {
-                pendingBtn.className = "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white transition";
-                pubBtn.className = "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-            } else {
-                pubBtn.className = "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white transition";
-                pendingBtn.className = "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-            }
-            renderNewsFeed();
-        }
-
-        function approveNews(id) {
+        async function approveNews(id) {
             const article = newsArticles.find(a => a.id === id);
             if (article) {
-                article.status = 'published';
-                article.timestamp = 'ఇప్పుడే పబ్లిష్ అయింది';
+                const updates = {
+                    status: 'published',
+                    timestamp: 'ఇప్పుడే పబ్లిష్ అయింది'
+                };
+                if (db && currentUser) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id), updates);
+                } else {
+                    article.status = updates.status;
+                    article.timestamp = updates.timestamp;
+                }
                 updateAdminCounts();
-                renderNewsFeed();
-                showToast("వార్త ఆమోదించబడింది (Published)!");
+                setAdminTab('published');
+                showToast("వార్త ఆమోదించబడింది! తెలంగాణలో ఉన్న పబ్లిక్ అందరికీ లైవ్‌లో కనిపిస్తుంది.");
             }
         }
 
-        function deleteNews(id) {
-            newsArticles = newsArticles.filter(a => a.id !== id);
-            updateAdminCounts();
-            renderNewsFeed();
+        async function deleteNews(id) {
+            if (db && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id));
+            } else {
+                newsArticles = newsArticles.filter(a => a.id !== id);
+                updateAdminCounts();
+                renderNewsFeed();
+            }
             showToast("వార్త తొలగించబడింది (Deleted)!");
         }
 
@@ -2144,14 +2312,18 @@
         }
 
         // ==================== 7. VIEW COUNT, LIKES, UNLIKES & COMMENTS ====================
-        function openArticleModal(id) {
+        async function openArticleModal(id) {
             const article = newsArticles.find(a => a.id === id);
             if (!article) return;
 
             currentArticleId = id;
 
-            // Increment View Count once per session view (or every open)
-            article.views += 1;
+            // Increment View Count in Cloud DB
+            const newViews = (article.views || 0) + 1;
+            article.views = newViews;
+            if (db && currentUser) {
+                updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id), { views: newViews }).catch(() => {});
+            }
             renderNewsFeed();
 
             // Populate Modal Data
@@ -2178,43 +2350,43 @@
 
             document.getElementById('articleModal').classList.remove('hidden');
             lucide.createIcons();
-        }
-
-        function closeArticleModal() {
-            document.getElementById('articleModal').classList.add('hidden');
-            // Stop video if playing
-            document.getElementById('modalMediaContainer').innerHTML = '';
-            currentArticleId = null;
-        }
-
-        function toggleReaction(id, type) {
+        async function toggleReaction(id, type) {
             const article = newsArticles.find(a => a.id === id);
             if (!article) return;
+
+            let likes = article.likes || 0;
+            let unlikes = article.unlikes || 0;
 
             if (type === 'like') {
                 if (userLikes.has(id)) {
                     userLikes.delete(id);
-                    article.likes = Math.max(0, article.likes - 1);
+                    likes = Math.max(0, likes - 1);
                 } else {
                     userLikes.add(id);
-                    article.likes += 1;
+                    likes += 1;
                     if (userUnlikes.has(id)) {
                         userUnlikes.delete(id);
-                        article.unlikes = Math.max(0, article.unlikes - 1);
+                        unlikes = Math.max(0, unlikes - 1);
                     }
                 }
             } else if (type === 'unlike') {
                 if (userUnlikes.has(id)) {
                     userUnlikes.delete(id);
-                    article.unlikes = Math.max(0, article.unlikes - 1);
+                    unlikes = Math.max(0, unlikes - 1);
                 } else {
                     userUnlikes.add(id);
-                    article.unlikes += 1;
+                    unlikes += 1;
                     if (userLikes.has(id)) {
                         userLikes.delete(id);
-                        article.likes = Math.max(0, article.likes - 1);
+                        likes = Math.max(0, likes - 1);
                     }
                 }
+            }
+
+            article.likes = likes;
+            article.unlikes = unlikes;
+            if (db && currentUser) {
+                updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id), { likes, unlikes }).catch(() => {});
             }
 
             renderNewsFeed();
@@ -2235,14 +2407,7 @@
                 likeBtn.className = "flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition";
             }
 
-            if (userUnlikes.has(article.id)) {
-                unlikeBtn.className = "flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold border border-slate-400 bg-slate-200 text-slate-900 transition";
-            } else {
-                unlikeBtn.className = "flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition";
-            }
-        }
-
-        function handleAddComment(event) {
+        async function handleAddComment(event) {
             event.preventDefault();
             if (!currentArticleId) return;
 
@@ -2252,16 +2417,24 @@
             const userInput = document.getElementById('commentUserName');
             const textInput = document.getElementById('commentText');
 
-            article.comments.unshift({
-                user: userInput.value.trim(),
-                text: textInput.value.trim(),
-                time: "ఇప్పుడే"
-            });
+            const updatedComments = [
+                {
+                    user: userInput.value.trim(),
+                    text: textInput.value.trim(),
+                    time: "ఇప్పుడే"
+                },
+                ...(article.comments || [])
+            ];
+
+            article.comments = updatedComments;
+            if (db && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', currentArticleId), { comments: updatedComments });
+            }
 
             textInput.value = '';
             renderCommentsList(article);
             renderNewsFeed();
-            showToast("మీ కామెంట్ జత చేయబడింది!");
+            showToast("మీ కామెంట్ లైవ్‌లో జత చేయబడింది!");
         }
 
         function renderCommentsList(article) {
@@ -2392,6 +2565,51 @@
                 toast.classList.add('opacity-0', 'pointer-events-none');
             }, 3000);
         }
+
+        // Expose functions globally for HTML inline event handlers
+        Object.assign(window, {
+            resetFilters,
+            openAppDownloadModal,
+            closeAppDownloadModal,
+            triggerAppInstall,
+            downloadOfflineShortcutFile,
+            openPostModal,
+            closePostModal,
+            handleNewsSubmit,
+            handleMediaPreview,
+            onFormDistrictChange,
+            onFormMandalChange,
+            onFilterDistrictChange,
+            onFilterMandalChange,
+            toggleAdminMode,
+            closeAdminLoginModal,
+            handleAdminLogin,
+            logoutAdmin,
+            setAdminTab,
+            openAdModal,
+            closeAdModal,
+            handleAdImagePreview,
+            handleAdSubmit,
+            deleteAd,
+            setNewsScope,
+            filterByCategory,
+            toggleDirectoryCollapse,
+            selectDirectoryDistrict,
+            selectDirectoryMandal,
+            openBreakingArticle,
+            openArticleModal,
+            closeArticleModal,
+            toggleReaction,
+            handleAddComment,
+            openShareModal,
+            closeShareModal,
+            shareViaNativeOrWhatsApp,
+            copyFullNewsText,
+            approveNews,
+            openEditModal,
+            deleteNews,
+            renderNewsFeed
+        });
     </script>
 </body>
 </html>
