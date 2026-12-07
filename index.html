@@ -33,6 +33,20 @@
         .gradient-header {
             background: linear-gradient(135deg, #db2777 0%, #9d174d 100%);
         }
+        /* Way2News / Shorts Style Vertical Snap Feed */
+        .flip-feed-container {
+            height: calc(100vh - 155px);
+            min-height: 540px;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        .flip-news-page {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            height: calc(100vh - 155px);
+            min-height: 540px;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-pink-100 selection:text-pink-900">
@@ -258,9 +272,37 @@
             <button onclick="filterByCategory('క్రైమ్ & ప్రమాదాలు')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">ప్రజా సమస్యలు</button>
         </div>
 
-        <!-- News Grid -->
-        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- News cards will be dynamically injected here -->
+        <!-- Feed Mode Header Bar (Flip Page View vs Grid View) -->
+        <div class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl px-3.5 py-2 mb-3 shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700">
+                <span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded-md">📖 పేజీల తరహా న్యూస్</span>
+                <span id="feedCounterText" class="text-slate-500 font-semibold">క్రింది నుండి పైకి స్వైప్ చేయండి ⬆️</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="setFeedLayoutMode('flip')" id="btnModeFlip" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-pink-600 text-white transition">
+                    1-by-1 పేజీలు
+                </button>
+                <button onclick="setFeedLayoutMode('grid')" id="btnModeGrid" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    గ్రిడ్ వ్యూ
+                </button>
+            </div>
+        </div>
+
+        <!-- News Feed Container (Default: Vertical 1-by-1 Flip Pages) -->
+        <div class="relative">
+            <div id="newsGrid" class="flip-feed-container no-scrollbar rounded-3xl">
+                <!-- News pages/cards will be dynamically injected here -->
+            </div>
+
+            <!-- Quick Up / Down Page Flip Buttons for Easy One-Thumb Reading -->
+            <div id="flipNavControls" class="fixed right-3 bottom-20 z-30 flex flex-col gap-2">
+                <button onclick="flipNewsPage(-1)" title="ముందు వార్త (Previous)" class="w-10 h-10 rounded-full bg-slate-900/85 hover:bg-pink-600 text-white shadow-lg flex items-center justify-center backdrop-blur-md transition active:scale-90">
+                    <i data-lucide="chevron-up" class="w-5 h-5"></i>
+                </button>
+                <button onclick="flipNewsPage(1)" title="తర్వాత వార్త (Next)" class="w-10 h-10 rounded-full bg-pink-600 hover:bg-pink-700 text-white shadow-lg flex items-center justify-center transition active:scale-90">
+                    <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Empty State -->
@@ -500,25 +542,26 @@
             </div>
 
             <div class="p-5 space-y-4">
-                <p class="text-xs text-slate-600 font-medium">ఈ క్రింది న్యూస్ కార్డ్ (ఫోటో + పూర్తి వివరాలతో) WhatsApp లేదా ఇతర యాప్‌లలో షేర్ చేయడానికి సిద్ధంగా ఉంది:</p>
+                <p class="text-xs text-slate-600 font-medium">ఈ క్రింది పూర్తి న్యూస్ పేజీ (ఫోటో + పూర్తి వార్త + క్రింద రిపోర్టర్ & యాప్ వివరాలతో) కట్ అవ్వకుండా ఒకే ఇమేజ్‌గా షేర్ అవుతుంది:</p>
 
-                <!-- Visual Share Card Preview -->
-                <div id="shareCardPreview" class="border-2 border-pink-200 rounded-2xl overflow-hidden bg-slate-50 shadow-md">
-                    <div class="gradient-header text-white px-4 py-2 flex items-center justify-between text-xs font-bold">
-                        <span>📡 తెలంగాణ SPOTLIGHT NEWS</span>
+                <!-- Visual Share Card Preview (Full Auto-Height, No Cut) -->
+                <div id="shareCardPreview" class="border-2 border-pink-300 rounded-2xl overflow-hidden bg-white shadow-md max-h-[55vh] overflow-y-auto">
+                    <div class="gradient-header text-white px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">
+                        <span>📡 తెలంగాణ SPOTLIGHT LIVE</span>
                         <span id="shareCardLocation">జిల్లా • గ్రామం</span>
                     </div>
-                    <div id="shareCardMedia" class="w-full h-44 bg-slate-900 overflow-hidden flex items-center justify-center">
-                        <!-- Image preview -->
+                    <div id="shareCardMedia" class="w-full bg-slate-900 overflow-hidden flex items-center justify-center">
+                        <!-- Full Image preview without cropping -->
                     </div>
-                    <div class="p-4 space-y-2 bg-white">
+                    <div class="p-4 space-y-2.5 bg-white">
                         <span id="shareCardCategory" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-700">విభాగం</span>
                         <h4 id="shareCardTitle" class="font-extrabold text-slate-900 text-base leading-snug"></h4>
-                        <p id="shareCardContent" class="text-xs text-slate-700 leading-relaxed max-h-32 overflow-y-auto whitespace-pre-line"></p>
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-                            <span id="shareCardAuthor">రిపోర్టర్: ...</span>
-                            <span>తెలంగాణ Spotlight యాప్</span>
-                        </div>
+                        <p id="shareCardContent" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+                    <!-- Bottom Reporter & App Details Footer -->
+                    <div class="px-4 py-3 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px]">
+                        <span id="shareCardAuthor" class="font-bold text-amber-300">✍️ రిపోర్టర్: ...</span>
+                        <span class="font-semibold text-pink-200">📲 తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్</span>
                     </div>
                 </div>
 
@@ -1430,6 +1473,7 @@
         let adminTab = 'pending'; // 'pending' | 'published'
         let selectedCategory = 'ALL';
         let selectedNewsScope = 'ALL'; // 'ALL' | 'BREAKING' | 'TRENDING' | 'DISTRICT' | 'MANDAL'
+        let feedLayoutMode = 'flip'; // 'flip' (Way2News 1-by-1) | 'grid'
         let latestBreakingId = null;
         let currentArticleId = null;
         let currentShareId = null;
@@ -1839,22 +1883,181 @@
             }
 
             grid.innerHTML = '';
+            const flipNav = document.getElementById('flipNavControls');
+            const counterText = document.getElementById('feedCounterText');
 
             if (filtered.length === 0) {
                 emptyState.classList.remove('hidden');
+                grid.classList.add('hidden');
+                if (flipNav) flipNav.classList.add('hidden');
             } else {
                 emptyState.classList.add('hidden');
+                grid.classList.remove('hidden');
+
+                if (feedLayoutMode === 'flip') {
+                    grid.className = "flip-feed-container no-scrollbar rounded-3xl space-y-4";
+                    if (flipNav) flipNav.classList.remove('hidden');
+                    if (counterText) counterText.textContent = `మొత్తం ${filtered.length} వార్తలు • పైకి స్వైప్ చేయండి ⬆️`;
+                } else {
+                    grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6";
+                    if (flipNav) flipNav.classList.add('hidden');
+                    if (counterText) counterText.textContent = `మొత్తం ${filtered.length} వార్తలు (Grid View)`;
+                }
+
                 filtered.forEach((article, index) => {
-                    grid.appendChild(createNewsCard(article));
+                    grid.appendChild(feedLayoutMode === 'flip' ? createFlipNewsPage(article, index, filtered.length) : createNewsCard(article));
                     // Inject an in-feed Sponsored Ad card after every 2 news items
                     if ((index + 1) % 2 === 0 && sponsoredAds.length > 0) {
                         const adObj = sponsoredAds[Math.floor(index / 2) % sponsoredAds.length];
-                        grid.appendChild(createInFeedAdCard(adObj));
+                        grid.appendChild(createInFeedAdCard(adObj, feedLayoutMode === 'flip'));
                     }
                 });
             }
 
             lucide.createIcons();
+        }
+
+        function setFeedLayoutMode(mode) {
+            feedLayoutMode = mode;
+            const btnFlip = document.getElementById('btnModeFlip');
+            const btnGrid = document.getElementById('btnModeGrid');
+            if (mode === 'flip') {
+                btnFlip.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-pink-600 text-white transition";
+                btnGrid.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            } else {
+                btnGrid.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-pink-600 text-white transition";
+                btnFlip.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            }
+            renderNewsFeed();
+        }
+
+        function flipNewsPage(direction) {
+            const container = document.getElementById('newsGrid');
+            if (!container) return;
+            const pageHeight = container.clientHeight;
+            container.scrollBy({ top: direction * pageHeight, behavior: 'smooth' });
+        }
+
+        // Full-Screen Single Page News Card (Flip Page Style)
+        function createFlipNewsPage(article, index, total) {
+            const page = document.createElement('article');
+            page.className = "flip-news-page bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden flex flex-col justify-between";
+
+            const isLiked = userLikes.has(article.id);
+            const isUnliked = userUnlikes.has(article.id);
+            const shortDist = article.district.split(' ')[0];
+            const shortMandal = article.mandal.split(' ')[0];
+
+            // Media Section (Top 42% of Page)
+            let mediaSection = '';
+            if (article.mediaType === 'video' && article.mediaUrl) {
+                mediaSection = `
+                    <div class="relative h-[42%] bg-slate-950 shrink-0 overflow-hidden">
+                        <video src="${article.mediaUrl}" controls playsinline class="w-full h-full object-contain"></video>
+                        <span class="absolute top-3 left-3 bg-pink-600 text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow">
+                            ${article.category}
+                        </span>
+                        <span class="absolute top-3 right-3 bg-slate-900/80 text-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                            పేజీ ${index + 1} / ${total}
+                        </span>
+                    </div>
+                `;
+            } else {
+                const imgUrl = article.mediaUrl || 'https://placehold.co/800x450/be185d/ffffff?text=Telangana+Spotlight';
+                mediaSection = `
+                    <div class="relative h-[42%] bg-slate-900 shrink-0 overflow-hidden cursor-pointer" onclick="openArticleModal('${article.id}')">
+                        <img src="${imgUrl}" alt="${article.title}" onerror="this.src='https://placehold.co/800x450/be185d/ffffff?text=Telangana+Spotlight'" class="w-full h-full object-cover">
+                        <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-pink-600 text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow">
+                            ${article.category}
+                        </span>
+                        <span class="absolute top-3 right-3 bg-slate-900/80 text-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                            పేజీ ${index + 1} / ${total}
+                        </span>
+                        ${article.status === 'pending' ? `<span class="absolute bottom-2.5 right-3 bg-amber-400 text-slate-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Pending Approval</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // Footer Actions (Admin vs Public)
+            let bottomControls = '';
+            if (isAdminMode) {
+                bottomControls = `
+                    <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+                        ${article.status === 'pending' ? `
+                            <button onclick="approveNews('${article.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> Approve
+                            </button>
+                        ` : `
+                            <span class="text-xs text-emerald-400 font-bold flex items-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Published
+                            </span>
+                        `}
+                        <button onclick="openEditModal('${article.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs font-bold py-2.5 px-3.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="deleteNews('${article.id}')" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2.5 px-3.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                        </button>
+                    </div>
+                `;
+            } else {
+                bottomControls = `
+                    <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700 shrink-0">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleReaction('${article.id}', 'like')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl transition ${isLiked ? 'bg-pink-100 text-pink-700' : 'bg-white border border-slate-200'}">
+                                <i data-lucide="thumbs-up" class="w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}"></i>
+                                <span>${article.likes}</span>
+                            </button>
+                            <button onclick="toggleReaction('${article.id}', 'unlike')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl transition ${isUnliked ? 'bg-slate-300 text-slate-900' : 'bg-white border border-slate-200'}">
+                                <i data-lucide="thumbs-down" class="w-3.5 h-3.5 ${isUnliked ? 'fill-current' : ''}"></i>
+                                <span>${article.unlikes}</span>
+                            </button>
+                            <button onclick="openArticleModal('${article.id}')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5 text-blue-600"></i>
+                                <span>${article.comments.length}</span>
+                            </button>
+                        </div>
+
+                        <button onclick="openShareModal('${article.id}')" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl shadow-sm transition">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span>షేర్</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            page.innerHTML = `
+                ${mediaSection}
+                <div class="p-4 sm:p-5 flex-1 overflow-y-auto flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs font-extrabold text-pink-700">
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                ${shortDist} • ${shortMandal} • ${article.village}
+                            </span>
+                            <span class="text-slate-500 flex items-center gap-1">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> ${article.views}
+                            </span>
+                        </div>
+
+                        <h2 onclick="openArticleModal('${article.id}')" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug cursor-pointer hover:text-pink-700">
+                            ${article.title}
+                        </h2>
+
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                            ${article.content}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                        <span>✍️ రిపోర్టర్: <strong class="text-slate-800">${article.author}</strong></span>
+                        <span>${article.timestamp} • పైకి స్వైప్ చేయండి ⬆️</span>
+                    </div>
+                </div>
+                ${bottomControls}
+            `;
+            return page;
         }
 
         // ==================== ADS RENDERING & MANAGEMENT ====================
@@ -1898,9 +2101,9 @@
             lucide.createIcons();
         }
 
-        function createInFeedAdCard(ad) {
+        function createInFeedAdCard(ad, isFlipPage = false) {
             const adCard = document.createElement('div');
-            adCard.className = "bg-gradient-to-b from-amber-50/70 to-white rounded-3xl border-2 border-amber-300/80 shadow-sm overflow-hidden flex flex-col justify-between";
+            adCard.className = (isFlipPage ? "flip-news-page " : "") + "bg-gradient-to-b from-amber-50/70 to-white rounded-3xl border-2 border-amber-300/80 shadow-sm overflow-hidden flex flex-col justify-between";
             adCard.innerHTML = `
                 <div>
                     <div class="relative h-48 bg-slate-900 overflow-hidden">
@@ -2633,10 +2836,10 @@
 
             const mediaBox = document.getElementById('shareCardMedia');
             if (article.mediaType === 'video' && article.mediaUrl) {
-                mediaBox.innerHTML = `<video src="${article.mediaUrl}" class="w-full h-full object-cover" muted></video>`;
+                mediaBox.innerHTML = `<video src="${article.mediaUrl}" class="w-full max-h-64 object-contain" muted></video>`;
             } else {
                 const imgUrl = article.mediaUrl || 'https://placehold.co/800x450/be185d/ffffff?text=Telangana+Spotlight';
-                mediaBox.innerHTML = `<img src="${imgUrl}" crossorigin="anonymous" onerror="this.src='https://placehold.co/800x450/be185d/ffffff?text=Telangana+Spotlight'" class="w-full h-full object-cover">`;
+                mediaBox.innerHTML = `<img src="${imgUrl}" crossorigin="anonymous" onerror="this.src='https://placehold.co/800x450/be185d/ffffff?text=Telangana+Spotlight'" class="w-full h-auto max-h-80 object-contain bg-slate-950">`;
             }
 
             document.getElementById('shareModal').classList.remove('hidden');
@@ -2724,100 +2927,131 @@
             return new Promise((resolve) => {
                 try {
                     const canvas = document.createElement('canvas');
-                    canvas.width = 900;
-                    canvas.height = 950;
+                    const W = 900;
+                    canvas.width = W;
                     const ctx = canvas.getContext('2d');
 
-                    // Background
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, 900, 950);
+                    // Helper to wrap text cleanly into lines
+                    const wrapLines = (text, maxWidth, font) => {
+                        ctx.font = font;
+                        const paragraphs = (text || '').split('\n');
+                        const lines = [];
+                        paragraphs.forEach(para => {
+                            const words = para.split(' ');
+                            let line = '';
+                            for (let n = 0; n < words.length; n++) {
+                                const testLine = line + words[n] + ' ';
+                                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                                    lines.push(line.trim());
+                                    line = words[n] + ' ';
+                                } else {
+                                    line = testLine;
+                                }
+                            }
+                            if (line.trim()) lines.push(line.trim());
+                        });
+                        return lines;
+                    };
 
-                    // Top Brand Header
-                    const grad = ctx.createLinearGradient(0, 0, 900, 0);
-                    grad.addColorStop(0, '#db2777');
-                    grad.addColorStop(1, '#9d174d');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, 900, 95);
+                    const drawFullPoster = (loadedImg) => {
+                        const headerH = 95;
+                        // Calculate proportional image height so photo is NEVER cropped or half-cut
+                        let imgH = 440;
+                        if (loadedImg && loadedImg.width && loadedImg.height) {
+                            imgH = Math.round((loadedImg.height / loadedImg.width) * W);
+                            imgH = Math.max(320, Math.min(620, imgH));
+                        }
 
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 34px sans-serif';
-                    ctx.fillText('📡 తెలంగాణ SPOTLIGHT LIVE', 35, 60);
+                        const titleLines = wrapLines(article.title, W - 80, 'bold 34px sans-serif');
+                        const bodyLines = wrapLines(article.content, W - 80, '24px sans-serif');
 
-                    ctx.fillStyle = '#fde047';
-                    ctx.font = 'bold 22px sans-serif';
-                    ctx.fillText(`${article.district.split(' ')[0]} • ${article.village}`, 580, 58);
+                        const titleBlockH = titleLines.length * 44 + 25;
+                        const bodyBlockH = bodyLines.length * 35 + 35;
+                        const footerH = 115;
 
-                    const finishPoster = () => {
-                        // Headline
+                        // Dynamic total height so BOTH photo and full news fit 100% on one page
+                        const totalH = headerH + imgH + 35 + titleBlockH + bodyBlockH + footerH;
+                        canvas.height = totalH;
+
+                        // White Background
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, W, totalH);
+
+                        // 1. Top Brand Header
+                        const grad = ctx.createLinearGradient(0, 0, W, 0);
+                        grad.addColorStop(0, '#db2777');
+                        grad.addColorStop(1, '#9d174d');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, W, headerH);
+
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 32px sans-serif';
+                        ctx.fillText('📡 తెలంగాణ SPOTLIGHT LIVE', 35, 60);
+
+                        ctx.fillStyle = '#fde047';
+                        ctx.font = 'bold 21px sans-serif';
+                        const locText = `${article.district.split(' ')[0]} • ${article.village}`;
+                        ctx.fillText(locText, W - ctx.measureText(locText).width - 35, 58);
+
+                        // 2. Full Uncropped Image
+                        if (loadedImg) {
+                            ctx.drawImage(loadedImg, 0, headerH, W, imgH);
+                        } else {
+                            ctx.fillStyle = '#0f172a';
+                            ctx.fillRect(0, headerH, W, imgH);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = 'bold 32px sans-serif';
+                            ctx.fillText('తెలంగాణ Spotlight ప్రత్యేక వార్త', 230, headerH + imgH / 2);
+                        }
+
+                        // 3. Headline
+                        let y = headerH + imgH + 45;
                         ctx.fillStyle = '#0f172a';
                         ctx.font = 'bold 34px sans-serif';
-                        const words = article.title.split(' ');
-                        let line = '';
-                        let y = 570;
-                        for (let n = 0; n < words.length; n++) {
-                            const testLine = line + words[n] + ' ';
-                            if (ctx.measureText(testLine).width > 820 && n > 0) {
-                                ctx.fillText(line, 40, y);
-                                line = words[n] + ' ';
-                                y += 44;
-                            } else {
-                                line = testLine;
-                            }
-                        }
-                        ctx.fillText(line, 40, y);
+                        titleLines.forEach(line => {
+                            ctx.fillText(line, 40, y);
+                            y += 44;
+                        });
 
-                        // Snippet
-                        y += 45;
-                        ctx.fillStyle = '#334155';
+                        // 4. Full News Content (Zero Truncation)
+                        y += 18;
+                        ctx.fillStyle = '#1e293b';
                         ctx.font = '24px sans-serif';
-                        const descWords = article.content.slice(0, 260).split(' ');
-                        let dLine = '';
-                        for (let n = 0; n < descWords.length; n++) {
-                            const testLine = dLine + descWords[n] + ' ';
-                            if (ctx.measureText(testLine).width > 820 && n > 0) {
-                                ctx.fillText(dLine, 40, y);
-                                dLine = descWords[n] + ' ';
-                                y += 34;
-                                if (y > 850) break;
-                            } else {
-                                dLine = testLine;
-                            }
-                        }
-                        if (y <= 850) ctx.fillText(dLine + '...', 40, y);
+                        bodyLines.forEach(line => {
+                            ctx.fillText(line, 40, y);
+                            y += 35;
+                        });
 
-                        // Footer bar
-                        ctx.fillStyle = '#f1f5f9';
-                        ctx.fillRect(0, 885, 900, 65);
-                        ctx.fillStyle = '#be185d';
-                        ctx.font = 'bold 22px sans-serif';
-                        ctx.fillText(`రిపోర్టర్: ${article.author}  |  తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్`, 40, 925);
+                        // 5. Bottom Reporter & App Details Strip
+                        const footerY = totalH - footerH;
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(0, footerY, W, footerH);
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = 'bold 24px sans-serif';
+                        ctx.fillText(`✍️ రిపోర్టర్: ${article.author}  |  📍 ${article.district.split(' ')[0]}, ${article.mandal.split(' ')[0]}`, 40, footerY + 45);
+
+                        ctx.fillStyle = '#f472b6';
+                        ctx.font = 'bold 21px sans-serif';
+                        ctx.fillText('📲 తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్ — మీ ఊరి వార్తలు మీ చేతిలో', 40, footerY + 88);
 
                         canvas.toBlob((blob) => {
                             if (blob) {
-                                resolve(new File([blob], 'Telangana_Spotlight_News.jpg', { type: 'image/jpeg' }));
+                                resolve(new File([blob], 'Telangana_Spotlight_Full_News.jpg', { type: 'image/jpeg' }));
                             } else {
                                 resolve(null);
                             }
-                        }, 'image/jpeg', 0.88);
+                        }, 'image/jpeg', 0.9);
                     };
 
                     if (article.mediaType === 'image' && article.mediaUrl) {
                         const img = new Image();
                         img.crossOrigin = 'anonymous';
-                        img.onload = () => {
-                            ctx.drawImage(img, 0, 95, 900, 420);
-                            finishPoster();
-                        };
-                        img.onerror = () => {
-                            ctx.fillStyle = '#1e293b';
-                            ctx.fillRect(0, 95, 900, 420);
-                            finishPoster();
-                        };
+                        img.onload = () => drawFullPoster(img);
+                        img.onerror = () => drawFullPoster(null);
                         img.src = article.mediaUrl;
                     } else {
-                        ctx.fillStyle = '#1e293b';
-                        ctx.fillRect(0, 95, 900, 420);
-                        finishPoster();
+                        drawFullPoster(null);
                     }
                 } catch (e) {
                     resolve(null);
@@ -2885,6 +3119,8 @@
             toggleDirectoryCollapse,
             selectDirectoryDistrict,
             selectDirectoryMandal,
+            setFeedLayoutMode,
+            flipNewsPage,
             openBreakingArticle,
             openArticleModal,
             closeArticleModal,
