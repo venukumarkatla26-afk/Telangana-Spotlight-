@@ -56,11 +56,14 @@
         }
         .flip-deck {
             scroll-snap-type: y mandatory;
-            scroll-behavior: smooth;
+            scroll-behavior: auto;
+            overscroll-behavior-y: contain;
         }
         .flip-slide {
             scroll-snap-align: start;
             scroll-snap-stop: always;
+            height: 100%;
+            min-height: 100%;
         }
         @keyframes pulseDot {
             0%, 100% { opacity: 1; transform: scale(1); }
@@ -500,6 +503,7 @@
         let newsArticles = [];
         let adsList = [];
         let likedArticleIds = new Set();
+        let unlikedArticleIds = new Set();
         let selectedDistrict = "";
         let selectedMandal = "";
         let searchQuery = "";
@@ -517,12 +521,13 @@
             return new Promise((resolve) => {
                 if (!("indexedDB" in window)) return resolve(null);
                 const req = indexedDB.open(DB_NAME, 1);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME);
-                    }
-                };
+        const STORAGE_KEYS = {
+            NEWS: "ts_spotlight_news_v3",
+            ADS: "ts_spotlight_ads_v3",
+            LIKED_IDS: "ts_spotlight_liked_ids_v1",
+            UNLIKED_IDS: "ts_spotlight_unliked_ids_v1",
+            VIEW_MODE: "ts_spotlight_view_mode_v1"
+        };
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => resolve(null);
             });
@@ -556,6 +561,7 @@
             try {
                 localStorage.setItem(STORAGE_KEYS.ADS, JSON.stringify(adsList));
                 localStorage.setItem(STORAGE_KEYS.LIKED_IDS, JSON.stringify([...likedArticleIds]));
+                localStorage.setItem(STORAGE_KEYS.UNLIKED_IDS, JSON.stringify([...unlikedArticleIds]));
                 localStorage.setItem(STORAGE_KEYS.VIEW_MODE, feedViewMode);
 
                 // Try storing full news in localStorage if within size limits
@@ -566,6 +572,13 @@
                     const lightNews = newsArticles.map(n => ({ ...n, mediaUrl: n.mediaUrl && n.mediaUrl.startsWith("data:") ? null : n.mediaUrl }));
                     localStorage.setItem(STORAGE_KEYS.NEWS, JSON.stringify(lightNews));
                 }
+            } catch (_) {}
+
+            await idbSet(STORAGE_KEYS.NEWS, newsArticles);
+            await idbSet(STORAGE_KEYS.ADS, adsList);
+            await idbSet(STORAGE_KEYS.LIKED_IDS, [...likedArticleIds]);
+            await idbSet(STORAGE_KEYS.UNLIKED_IDS, [...unlikedArticleIds]);
+        }
             } catch (_) {}
 
             await idbSet(STORAGE_KEYS.NEWS, newsArticles);
@@ -596,16 +609,19 @@
             const idbNews = await idbGet(STORAGE_KEYS.NEWS);
             const idbAds = await idbGet(STORAGE_KEYS.ADS);
             const idbLikes = await idbGet(STORAGE_KEYS.LIKED_IDS);
+            const idbUnlikes = await idbGet(STORAGE_KEYS.UNLIKED_IDS);
 
             let lsNews = null;
             let lsAds = null;
             let lsLikes = null;
+            let lsUnlikes = null;
             let lsView = null;
 
             try {
                 lsNews = JSON.parse(localStorage.getItem(STORAGE_KEYS.NEWS) || "null");
                 lsAds = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADS) || "null");
                 lsLikes = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIKED_IDS) || "null");
+                lsUnlikes = JSON.parse(localStorage.getItem(STORAGE_KEYS.UNLIKED_IDS) || "null");
                 lsView = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
             } catch (_) {}
 
@@ -644,6 +660,9 @@
 
             const combinedLikes = Array.isArray(idbLikes) ? idbLikes : (Array.isArray(lsLikes) ? lsLikes : []);
             likedArticleIds = new Set(combinedLikes);
+
+            const combinedUnlikes = Array.isArray(idbUnlikes) ? idbUnlikes : (Array.isArray(lsUnlikes) ? lsUnlikes : []);
+            unlikedArticleIds = new Set(combinedUnlikes);
 
             if (lsView === "flip" || lsView === "list") {
                 feedViewMode = lsView;
@@ -832,8 +851,44 @@
         function stepFlipPage(direction) {
             const deck = document.getElementById("flipDeckContainer");
             if (!deck) return;
-            const step = deck.clientHeight || 520;
-            deck.scrollBy({ top: direction * step, behavior: "smooth" });
+            const pageHeight = deck.clientHeight || 520;
+            const currentIndex = Math.round(deck.scrollTop / pageHeight);
+            const targetIndex = Math.max(0, currentIndex + direction);
+            deck.scrollTo({
+                top: targetIndex * pageHeight,
+                behavior: "smooth"
+            });
+        }
+
+        function attachSinglePageSwipeLock(deck) {
+            if (!deck) return;
+            let touchStartY = 0;
+            let touchStartScrollTop = 0;
+
+            deck.addEventListener("touchstart", (e) => {
+                if (!e.touches || !e.touches.length) return;
+                touchStartY = e.touches[0].clientY;
+                touchStartScrollTop = deck.scrollTop;
+            }, { passive: true });
+
+            deck.addEventListener("touchend", (e) => {
+                if (!e.changedTouches || !e.changedTouches.length) return;
+                const touchEndY = e.changedTouches[0].clientY;
+                const deltaY = touchStartY - touchEndY; // positive = swipe up (next news), negative = swipe down (prev news)
+                if (Math.abs(deltaY) < 42) return;
+
+                const pageHeight = deck.clientHeight || 520;
+                const startPage = Math.round(touchStartScrollTop / pageHeight);
+                const maxPage = Math.max(0, Math.floor((deck.scrollHeight - 1) / pageHeight));
+                const nextPage = deltaY > 0
+                    ? Math.min(maxPage, startPage + 1)
+                    : Math.max(0, startPage - 1);
+
+                deck.scrollTo({
+                    top: nextPage * pageHeight,
+                    behavior: "smooth"
+                });
+            }, { passive: true });
         }
 
         // Ads System
@@ -1236,76 +1291,75 @@
                 btn.className = hasLiked
                     ? "flex-1 py-2.5 px-4 rounded-xl border border-rose-500 bg-rose-50 text-rose-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5"
                     : "flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-extrabold text-xs transition flex items-center justify-center gap-1.5";
-            }
-        }
-
-        // Full Article Modal & Comments
-        async function openArticleModal(id) {
+        // Single-Like & Single-Unlike Lock (Persisted across refreshes)
+        async function toggleSingleLike(id) {
             const article = newsArticles.find((a) => a.id === id);
             if (!article) return;
 
-            currentArticleId = id;
-            article.views = (article.views || 0) + 1;
-            await saveDataToStorage();
-
-            document.getElementById("modalLocTag").textContent = formatArticleLocation(article);
-            document.getElementById("modalTitle").textContent = article.title;
-            document.getElementById("modalAuthor").textContent = `✍️ రిపోర్టర్: ${article.author}`;
-            document.getElementById("modalTime").textContent = `🕒 ${article.timestamp}`;
-            document.getElementById("modalViews").textContent = `👁️ ${article.views} వ్యూస్`;
-            document.getElementById("modalContent").textContent = article.content;
-
-            const mediaBox = document.getElementById("modalMediaBox");
-            if (article.mediaUrl) {
-                mediaBox.classList.remove("hidden");
-                if (article.mediaType === "video") {
-                    mediaBox.innerHTML = `<video src="${article.mediaUrl}" controls class="w-full max-h-72 object-contain bg-black"></video>`;
-                } else {
-                    mediaBox.innerHTML = `<img src="${article.mediaUrl}" alt="${escapeAttr(article.title)}" class="w-full max-h-80 object-contain mx-auto bg-slate-950" />`;
-                }
+            if (likedArticleIds.has(id)) {
+                likedArticleIds.delete(id);
+                article.likes = Math.max(0, (article.likes || 0) - 1);
+                showToast("మీ లైక్ తొలగించబడింది.");
             } else {
-                mediaBox.classList.add("hidden");
-                mediaBox.innerHTML = "";
+                if (unlikedArticleIds.has(id)) {
+                    unlikedArticleIds.delete(id);
+                    article.unlikes = Math.max(0, (article.unlikes || 0) - 1);
+                }
+                likedArticleIds.add(id);
+                article.likes = (article.likes || 0) + 1;
+                showToast("👍 లైక్ సేవ్ అయింది!");
             }
 
-            updateModalLikeUI(article);
-            renderModalComments(article);
-            document.getElementById("articleModal").classList.remove("hidden");
+            await saveDataToStorage();
+            if (currentArticleId === id) {
+                updateModalLikeUI(article);
+            }
             renderNewsFeed();
         }
 
-        function closeArticleModal() {
-            currentArticleId = null;
-            document.getElementById("articleModal").classList.add("hidden");
-        }
-
-        function renderModalComments(article) {
-            const comments = Array.isArray(article.comments) ? article.comments : [];
-            document.getElementById("modalCommentCount").textContent = comments.length;
-            const list = document.getElementById("modalCommentsList");
-            if (!comments.length) {
-                list.innerHTML = `<p class="text-xs text-slate-400">ఇంకా ఎవరూ అభిప్రాయం రాయలేదు. మొదటి అభిప్రాయం మీదే అవ్వనీ!</p>`;
-                return;
-            }
-            list.innerHTML = comments.map((c) => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                        <span>${escapeHTML(c.name || "పాఠకుడు")}</span>
-                        <span class="text-slate-400 font-normal">${escapeHTML(c.time || "")}</span>
-                    </div>
-                    <p class="text-xs text-slate-800 mt-1">${escapeHTML(c.text)}</p>
-                </div>
-            `).join("");
-        }
-
-        async function handleCommentSubmit(e) {
-            e.preventDefault();
-            if (!currentArticleId) return;
-            const article = newsArticles.find((a) => a.id === currentArticleId);
+        async function toggleSingleUnlike(id) {
+            const article = newsArticles.find((a) => a.id === id);
             if (!article) return;
 
-            const name = document.getElementById("commentNameInput").value.trim() || "పాఠకుడు";
-            const text = document.getElementById("commentTextInput").value.trim();
+            if (unlikedArticleIds.has(id)) {
+                unlikedArticleIds.delete(id);
+                article.unlikes = Math.max(0, (article.unlikes || 0) - 1);
+                showToast("మీ అన్‌లైక్ తొలగించబడింది.");
+            } else {
+                if (likedArticleIds.has(id)) {
+                    likedArticleIds.delete(id);
+                    article.likes = Math.max(0, (article.likes || 0) - 1);
+                }
+                unlikedArticleIds.add(id);
+                article.unlikes = (article.unlikes || 0) + 1;
+                showToast("👎 అన్‌లైక్ సేవ్ అయింది!");
+            }
+
+            await saveDataToStorage();
+            renderNewsFeed();
+        }
+
+        function toggleInlineCommentsBox(id) {
+            const box = document.getElementById(`inlineComments_${id}`);
+            if (!box) return;
+            box.classList.toggle("hidden");
+            const article = newsArticles.find((a) => a.id === id);
+            if (article && (!Array.isArray(article._viewedOnce) || !article._viewedOnce.includes("page"))) {
+                article.views = (article.views || 0) + 1;
+                saveDataToStorage();
+            }
+        }
+
+        async function handleInlineCommentSubmit(event, id) {
+            event.preventDefault();
+            const article = newsArticles.find((a) => a.id === id);
+            if (!article) return;
+
+            const nameEl = document.getElementById(`inlineCommentName_${id}`);
+            const textEl = document.getElementById(`inlineCommentText_${id}`);
+            const name = (nameEl && nameEl.value.trim()) || "పాఠకుడు";
+            const text = textEl ? textEl.value.trim() : "";
+
             if (!text) {
                 showToast("దయచేసి అభిప్రాయం రాయండి!");
                 return;
@@ -1318,10 +1372,11 @@
                 time: "ఇప్పుడే"
             });
 
-            document.getElementById("commentTextInput").value = "";
+            if (textEl) textEl.value = "";
             await saveDataToStorage();
-            renderModalComments(article);
             renderNewsFeed();
+            const reopened = document.getElementById(`inlineComments_${id}`);
+            if (reopened) reopened.classList.remove("hidden");
             showToast("మీ అభిప్రాయం పోస్ట్ అయింది!");
         }
 
@@ -1329,6 +1384,10 @@
         async function shareFullNewsPoster(id) {
             const article = newsArticles.find((a) => a.id === id);
             if (!article) return;
+
+            article.shares = (article.shares || 0) + 1;
+            await saveDataToStorage();
+            renderNewsFeed();
 
             const appLink = getAppShareLink();
             const locText = formatArticleLocation(article);
@@ -1571,109 +1630,114 @@
             if (article.isTrending) {
                 return `తెలంగాణ • ${article.district || "రాష్ట్రం"} (ట్రెండింగ్)`;
             }
-            const parts = [article.district, article.mandal, article.village].filter(Boolean);
-            return parts.length ? parts.join(" • ") : "తెలంగాణ";
+        function buildArticleTagsHTML(article) {
+            const tags = [];
+            if (article.isBreaking) tags.push(`<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold">#బ్రేకింగ్</span>`);
+            if (article.isTrending) tags.push(`<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">#ట్రెండింగ్</span>`);
+            if (article.category) tags.push(`<span class="px-2 py-0.5 rounded-md bg-pink-100 text-pink-900 border border-pink-200 text-[10px] font-bold">#${escapeHTML(article.category)}</span>`);
+            if (article.district) tags.push(`<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-800 border border-stone-200 text-[10px] font-bold">#${escapeHTML(article.district)}</span>`);
+            if (article.mandal) tags.push(`<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-800 border border-stone-200 text-[10px] font-bold">#${escapeHTML(article.mandal)}</span>`);
+            return `<div class="flex flex-wrap items-center gap-1">${tags.join("")}</div>`;
         }
 
-        function getFilteredArticles() {
-            return newsArticles.filter((a) => {
-                if (isAdminMode) {
-                    if (a.status !== adminTab) return false;
-                } else {
-                    if (a.status !== "published") return false;
-                }
+        function buildInlineEngagementHTML(article) {
+            const hasLiked = likedArticleIds.has(article.id);
+            const hasUnliked = unlikedArticleIds.has(article.id);
+            const comments = Array.isArray(article.comments) ? article.comments : [];
+            const sharesCount = article.shares || 0;
 
-                if (selectedDistrict && a.district !== selectedDistrict) return false;
-                if (!a.isTrending && selectedMandal && a.mandal !== selectedMandal) return false;
-
-                if (searchQuery) {
-                    const hay = `${a.title || ""} ${a.content || ""} ${a.district || ""} ${a.mandal || ""} ${a.village || ""} ${a.author || ""}`.toLowerCase();
-                    if (!hay.includes(searchQuery)) return false;
-                }
-                return true;
-            });
-        }
-
-        function renderNewsFeed() {
-            const container = document.getElementById("newsFeedContainer");
-            if (!container) return;
-
-            const items = getFilteredArticles();
-            if (!items.length) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-xs space-y-2">
-                        <div class="text-3xl">📰</div>
-                        <p class="text-sm font-extrabold text-slate-800">ఈ విభాగంలో ప్రస్తుతం వార్తలు లేవు.</p>
-                        <p class="text-xs text-slate-500">క్రింద ఉన్న "+ వార్త రాయండి" బటన్ నొక్కి కొత్త వార్త రాయండి.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            if (feedViewMode === "flip") {
-                container.innerHTML = `
-                    <div class="relative">
-                        <div id="flipDeckContainer" class="flip-deck h-[72vh] min-h-[460px] max-h-[680px] overflow-y-auto no-scrollbar rounded-3xl space-y-3">
-                            ${items.map((a, idx) => buildFlipCardHTML(a, idx, items.length)).join("")}
+            const commentsListHTML = comments.length
+                ? comments.map((c) => `
+                    <div class="p-2 rounded-lg bg-pink-50/70 border border-pink-100 text-xs">
+                        <div class="flex items-center justify-between font-bold text-stone-800 text-[11px]">
+                            <span>${escapeHTML(c.name || "పాఠకుడు")}</span>
+                            <span class="text-stone-400 font-normal">${escapeHTML(c.time || "")}</span>
                         </div>
-                        <div class="fixed right-3 bottom-24 z-30 flex flex-col gap-2">
-                            <button onclick="stepFlipPage(-1)" title="మునుపటి వార్త" class="w-10 h-10 rounded-full bg-slate-900/90 text-white shadow-lg flex items-center justify-center text-sm font-bold hover:bg-slate-800 active:scale-95">⬆️</button>
-                            <button onclick="stepFlipPage(1)" title="తదుపరి వార్త" class="w-10 h-10 rounded-full bg-slate-900/90 text-white shadow-lg flex items-center justify-center text-sm font-bold hover:bg-slate-800 active:scale-95">⬇️</button>
-                        </div>
+                        <p class="text-stone-800 mt-0.5">${escapeHTML(c.text)}</p>
                     </div>
-                `;
-            } else {
-                container.innerHTML = items.map((a, idx) => buildListCardHTML(a, idx, items.length)).join("");
-            }
-        }
+                `).join("")
+                : `<p class="text-[11px] text-stone-400">ఇంకా అభిప్రాయాలు లేవు. క్రింద రాయండి.</p>`;
 
-        function buildAdminControlsHTML(article) {
-            if (!isAdminMode) return "";
             return `
-                <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-100">
-                    ${article.status === "pending" ? `<button onclick="approveNews('${escapeJS(article.id)}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✅ Approve</button>` : ""}
-                    <button onclick="editNewsById('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">✏️ Edit</button>
-                    <button onclick="deleteNews('${escapeJS(article.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑️ Delete</button>
+                <div class="pt-2.5 mt-2 border-t border-pink-200 space-y-2 text-xs">
+                    <div class="flex items-center justify-between text-[11px] text-stone-600 font-bold">
+                        <span>✍️ ${escapeHTML(article.author)} • 🕒 ${escapeHTML(article.timestamp || "")}</span>
+                        <span>👁️ ${article.views || 0} వ్యూస్ • 📤 ${sharesCount} షేర్స్</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleSingleLike('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg font-extrabold transition ${hasLiked ? 'bg-pink-700 text-white border border-pink-800' : 'bg-pink-50 text-stone-800 border border-pink-200 hover:bg-pink-100'}">
+                                👍 ${article.likes || 0}
+                            </button>
+                            <button onclick="toggleSingleUnlike('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg font-extrabold transition ${hasUnliked ? 'bg-stone-800 text-white border border-stone-900' : 'bg-pink-50 text-stone-800 border border-pink-200 hover:bg-pink-100'}">
+                                👎 ${article.unlikes || 0}
+                            </button>
+                            <button onclick="toggleInlineCommentsBox('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 text-stone-800 border border-pink-200 font-bold">
+                                💬 ${comments.length}
+                            </button>
+                        </div>
+                        <button onclick="shareFullNewsPoster('${escapeJS(article.id)}')" class="px-3 py-1.5 rounded-lg bg-pink-700 hover:bg-pink-800 text-white font-extrabold">
+                            📤 షేర్ (${sharesCount})
+                        </button>
+                    </div>
+                    <div id="inlineComments_${escapeJS(article.id)}" class="hidden pt-2 border-t border-pink-100 space-y-2">
+                        <form onsubmit="handleInlineCommentSubmit(event, '${escapeJS(article.id)}')" class="flex gap-1.5">
+                            <input id="inlineCommentName_${escapeJS(article.id)}" type="text" placeholder="పేరు" class="w-24 px-2.5 py-1.5 rounded-lg border border-pink-200 bg-white text-xs" />
+                            <input id="inlineCommentText_${escapeJS(article.id)}" type="text" placeholder="అభిప్రాయం రాయండి..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-pink-200 bg-white text-xs" />
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-pink-700 text-white text-xs font-bold shrink-0">పంపు</button>
+                        </form>
+                        <div class="space-y-1.5 max-h-36 overflow-y-auto">${commentsListHTML}</div>
+                    </div>
                 </div>
             `;
         }
 
         function buildFlipCardHTML(article, index, total) {
-            const hasLiked = likedArticleIds.has(article.id);
             const locText = formatArticleLocation(article);
             const mediaHTML = article.mediaUrl
                 ? (article.mediaType === "video"
-                    ? `<video src="${article.mediaUrl}" controls class="w-full h-48 object-cover rounded-xl border border-stone-300 bg-black"></video>`
-                    : `<img src="${article.mediaUrl}" alt="${escapeAttr(article.title)}" onclick="openArticleModal('${escapeJS(article.id)}')" class="w-full h-48 object-cover rounded-xl border border-stone-300 cursor-pointer" />`)
+                    ? `<video src="${article.mediaUrl}" controls class="w-full h-44 object-cover rounded-xl border border-pink-200 bg-black"></video>`
+                    : `<img src="${article.mediaUrl}" alt="${escapeAttr(article.title)}" class="w-full h-44 object-cover rounded-xl border border-pink-200" />`)
                 : "";
 
             return `
                 <article class="flip-slide h-full classic-paper rounded-2xl p-4 flex flex-col justify-between">
-                    <div class="space-y-2.5 overflow-y-auto no-scrollbar pr-0.5">
-                        <div class="flex items-center justify-between gap-2 border-b border-stone-200 pb-2">
-                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md ${article.isTrending ? 'bg-amber-200 text-stone-950 border border-amber-400' : 'bg-red-100 text-red-900 border border-red-200'}">${escapeHTML(locText)}</span>
+                    <div class="space-y-2 overflow-y-auto no-scrollbar pr-0.5">
+                        <div class="flex items-center justify-between gap-2 border-b border-pink-200 pb-1.5">
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md ${article.isTrending ? 'bg-amber-200 text-stone-950 border border-amber-400' : 'bg-pink-100 text-pink-900 border border-pink-200'}">${escapeHTML(locText)}</span>
                             <span class="text-[11px] font-bold text-stone-500">${index + 1} / ${total}</span>
                         </div>
+                        ${buildArticleTagsHTML(article)}
                         ${mediaHTML}
-                        <h2 onclick="openArticleModal('${escapeJS(article.id)}')" class="text-base sm:text-lg font-extrabold text-stone-950 leading-snug cursor-pointer hover:text-red-800 transition">${escapeHTML(article.title)}</h2>
-                        <p onclick="openArticleModal('${escapeJS(article.id)}')" class="text-xs sm:text-sm text-stone-800 leading-relaxed line-clamp-5 cursor-pointer">${escapeHTML(article.content)}</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-stone-950 leading-snug">${escapeHTML(article.title)}</h2>
+                        <p class="text-xs sm:text-sm text-stone-800 leading-relaxed whitespace-pre-line">${escapeHTML(article.content)}</p>
                         ${buildAdminControlsHTML(article)}
                     </div>
+                    ${buildInlineEngagementHTML(article)}
+                </article>
+            `;
+        }
 
-                    <div class="pt-3 mt-2 border-t border-stone-200 flex items-center justify-between gap-2 text-xs">
-                        <span class="text-stone-600 font-bold truncate">✍️ ${escapeHTML(article.author)} • 👁️ ${article.views || 0}</span>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="toggleSingleLike('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg font-extrabold transition ${hasLiked ? 'bg-red-100 text-red-900 border border-red-300' : 'bg-stone-100 text-stone-800 border border-stone-300 hover:bg-stone-200'}">
-                                👍 ${article.likes || 0}
-                            </button>
-                            <button onclick="openArticleModal('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 font-bold">
-                                💬 ${(article.comments || []).length}
-                            </button>
-                            <button onclick="shareFullNewsPoster('${escapeJS(article.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-900 hover:bg-red-800 text-amber-50 font-bold">
-                                📤 షేర్
-                            </button>
-                        </div>
+        function buildListCardHTML(article) {
+            const locText = formatArticleLocation(article);
+            const mediaHTML = article.mediaUrl
+                ? (article.mediaType === "video"
+                    ? `<video src="${article.mediaUrl}" controls class="w-full max-h-64 object-cover rounded-xl border border-pink-200 bg-black mt-2"></video>`
+                    : `<img src="${article.mediaUrl}" alt="${escapeAttr(article.title)}" class="w-full max-h-64 object-cover rounded-xl border border-pink-200 mt-2" />`)
+                : "";
+
+            return `
+                <article class="classic-paper rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2 border-b border-pink-200 pb-1.5">
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md ${article.isTrending ? 'bg-amber-200 text-stone-950 border border-amber-400' : 'bg-pink-100 text-pink-900 border border-pink-200'}">${escapeHTML(locText)}</span>
+                        <span class="text-[11px] font-semibold text-stone-500">${escapeHTML(article.timestamp || "")}</span>
                     </div>
+                    ${buildArticleTagsHTML(article)}
+                    <h2 class="text-base font-extrabold text-stone-950 leading-snug">${escapeHTML(article.title)}</h2>
+                    <p class="text-xs sm:text-sm text-stone-800 leading-relaxed whitespace-pre-line">${escapeHTML(article.content)}</p>
+                    ${mediaHTML}
+                    ${buildAdminControlsHTML(article)}
+                    ${buildInlineEngagementHTML(article)}
                 </article>
             `;
         }
