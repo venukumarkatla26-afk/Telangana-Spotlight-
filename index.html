@@ -116,6 +116,12 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Instant News Search Bar -->
+            <div class="mt-2.5 relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="newsSearchInput" oninput="renderNewsFeed()" placeholder="వార్త శీర్షిక, గ్రామం, మండలం లేదా రిపోర్టర్ పేరుతో వెతకండి..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl pl-10 pr-4 py-2 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none">
+            </div>
         </div>
     </section>
 
@@ -136,6 +142,13 @@
                 <button onclick="openAdModal()" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 transition flex items-center justify-center gap-1">
                     <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> + Ad వేయండి (Admin Only)
                 </button>
+                <button onclick="exportBackupData()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1" title="మీ వార్తలను ఫైల్‌గా సేవ్ చేసుకోండి">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
+                </button>
+                <label class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1 cursor-pointer" title="పాత వార్తలను తిరిగి లోడ్ చేయండి">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
+                    <input type="file" accept=".json" onchange="importBackupData(event)" class="hidden">
+                </label>
                 <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">
                     Logout
                 </button>
@@ -696,28 +709,117 @@
         const STORAGE_NEWS_KEY = 'ts_spotlight_news_v1';
         const STORAGE_ADS_KEY = 'ts_spotlight_ads_v1';
 
-        function loadSavedData() {
+        // IndexedDB for large photos/videos persistence without 5MB localStorage limit
+        function openSpotlightDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('TelanganaSpotlightDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const idb = e.target.result;
+                    if (!idb.objectStoreNames.contains('store')) {
+                        idb.createObjectStore('store');
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadSavedData() {
             try {
-                const savedNews = localStorage.getItem(STORAGE_NEWS_KEY);
-                const savedAds = localStorage.getItem(STORAGE_ADS_KEY);
-                if (savedNews) {
-                    newsArticles = JSON.parse(savedNews);
+                const idb = await openSpotlightDB();
+                const tx = idb.transaction('store', 'readonly');
+                const store = tx.objectStore('store');
+                const newsReq = store.get('newsArticles');
+                const adsReq = store.get('sponsoredAds');
+
+                await new Promise((resolve) => {
+                    tx.oncomplete = () => {
+                        if (Array.isArray(newsReq.result) && newsReq.result.length > 0) {
+                            newsArticles = newsReq.result;
+                        }
+                        if (Array.isArray(adsReq.result) && adsReq.result.length > 0) {
+                            sponsoredAds = adsReq.result;
+                        }
+                        resolve();
+                    };
+                    tx.onerror = () => resolve();
+                });
+            } catch (e) {
+                console.error("IndexedDB load error:", e);
+            }
+
+            try {
+                if (newsArticles.length === 0) {
+                    const savedNews = localStorage.getItem(STORAGE_NEWS_KEY);
+                    if (savedNews) newsArticles = JSON.parse(savedNews);
                 }
-                if (savedAds) {
-                    sponsoredAds = JSON.parse(savedAds);
+                if (sponsoredAds.length === 0) {
+                    const savedAds = localStorage.getItem(STORAGE_ADS_KEY);
+                    if (savedAds) sponsoredAds = JSON.parse(savedAds);
                 }
             } catch (e) {
                 console.error("Storage load error:", e);
             }
         }
 
-        function saveDataToStorage() {
+        async function saveDataToStorage() {
+            try {
+                const idb = await openSpotlightDB();
+                const tx = idb.transaction('store', 'readwrite');
+                const store = tx.objectStore('store');
+                store.put(newsArticles, 'newsArticles');
+                store.put(sponsoredAds, 'sponsoredAds');
+            } catch (e) {
+                console.error("IndexedDB save error:", e);
+            }
+
             try {
                 localStorage.setItem(STORAGE_NEWS_KEY, JSON.stringify(newsArticles));
                 localStorage.setItem(STORAGE_ADS_KEY, JSON.stringify(sponsoredAds));
             } catch (e) {
-                console.error("Storage save error:", e);
+                // Ignore 5MB quota error since IndexedDB stores large files safely
             }
+        }
+
+        function exportBackupData() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                newsArticles,
+                sponsoredAds
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Telangana_Spotlight_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("మీ వార్తల Backup ఫైల్ డౌన్‌లోడ్ అయింది!");
+        }
+
+        async function importBackupData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed.newsArticles)) {
+                    newsArticles = parsed.newsArticles;
+                }
+                if (Array.isArray(parsed.sponsoredAds)) {
+                    sponsoredAds = parsed.sponsoredAds;
+                }
+                await saveDataToStorage();
+                updateAdminCounts();
+                renderTopAds();
+                renderNewsFeed();
+                showToast("పాత వార్తలన్నీ విజయవంతంగా Restore అయ్యాయి!");
+            } catch (err) {
+                showToast("సరైన Backup ఫైల్ ఎంచుకోండి!");
+            }
+            event.target.value = '';
         }
 
         function listenToLiveNews() {
@@ -1378,16 +1480,29 @@
         }
 
         // ==================== 3. INITIALIZATION & DROPDOWNS ====================
+        window.addEventListener('error', (e) => {
+            console.warn('Recovered from minor runtime issue:', e.message);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            saveDataToStorage();
+        });
+
         window.onload = async function () {
-            loadSavedData();
-            setupMobilePWAManifest();
-            lucide.createIcons();
-            populateDistrictDropdowns();
-            renderDirectoryChips();
-            updateAdminCounts();
-            renderTopAds();
-            renderNewsFeed();
-            await initCloudDatabase();
+            try {
+                await loadSavedData();
+                setupMobilePWAManifest();
+                if (window.lucide) lucide.createIcons();
+                populateDistrictDropdowns();
+                renderDirectoryChips();
+                updateAdminCounts();
+                renderTopAds();
+                renderNewsFeed();
+                await initCloudDatabase();
+            } catch (err) {
+                console.error("Startup recovery:", err);
+                renderNewsFeed();
+            }
         };
 
         // ==================== DISTRICT & MANDAL VISUAL DIRECTORY FOR PUBLIC ====================
@@ -1589,6 +1704,8 @@
             document.getElementById('filterMandal').disabled = true;
             document.getElementById('filterVillage').innerHTML = '<option value="">అన్ని గ్రామాలు (Villages)</option>';
             document.getElementById('filterVillage').disabled = true;
+            const searchInput = document.getElementById('newsSearchInput');
+            if (searchInput) searchInput.value = '';
             renderDirectoryChips();
             setNewsScope('ALL');
             filterByCategory('ALL');
@@ -1676,6 +1793,7 @@
             const fDist = document.getElementById('filterDistrict').value;
             const fMandal = document.getElementById('filterMandal').value;
             const fVillage = document.getElementById('filterVillage').value;
+            const searchQuery = (document.getElementById('newsSearchInput')?.value || '').trim().toLowerCase();
 
             // Update scope highlight banner text dynamically if District/Mandal selected
             if (selectedNewsScope === 'DISTRICT') {
@@ -1706,6 +1824,11 @@
                 if (fMandal && article.mandal !== fMandal) return false;
                 if (fVillage && article.village !== fVillage) return false;
                 if (selectedCategory !== 'ALL' && article.category !== selectedCategory) return false;
+
+                if (searchQuery) {
+                    const haystack = `${article.title} ${article.content} ${article.district} ${article.mandal} ${article.village} ${article.author}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
 
                 return true;
             });
@@ -2340,6 +2463,7 @@
             // Increment View Count in Cloud DB
             const newViews = (article.views || 0) + 1;
             article.views = newViews;
+            saveDataToStorage();
             if (db && currentUser) {
                 updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id), { views: newViews }).catch(() => {});
             }
@@ -2411,6 +2535,7 @@
 
             article.likes = likes;
             article.unlikes = unlikes;
+            saveDataToStorage();
             if (db && currentUser) {
                 updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', id), { likes, unlikes }).catch(() => {});
             }
@@ -2562,18 +2687,10 @@
 
             if (navigator.share) {
                 try {
-                    let fileToShare = null;
-                    if (article.mediaType === 'image' && article.mediaUrl) {
+                    let fileToShare = await generateNewsPosterFile(article);
+                    if (!fileToShare && article.mediaType === 'image' && article.mediaUrl) {
                         if (article.mediaUrl.startsWith('data:image/')) {
                             fileToShare = dataURLtoFile(article.mediaUrl, 'telangana_spotlight_news.jpg');
-                        } else {
-                            try {
-                                const response = await fetch(article.mediaUrl);
-                                const blob = await response.blob();
-                                fileToShare = new File([blob], 'telangana_spotlight_news.jpg', { type: blob.type || 'image/jpeg' });
-                            } catch (e) {
-                                fileToShare = null;
-                            }
                         }
                     }
 
@@ -2583,7 +2700,7 @@
                             text: fullText,
                             files: [fileToShare]
                         });
-                        showToast("ఫోటో & పూర్తి వార్త విజయవంతంగా షేర్ అయ్యాయి!");
+                        showToast("న్యూస్ పోస్టర్ కార్డ్ & పూర్తి వార్త షేర్ అయ్యాయి!");
                         return;
                     }
 
@@ -2598,61 +2715,114 @@
                 }
             }
 
-            // Fallback: Open WhatsApp with Full Details (clean text without huge base64 URL)
+            // Fallback: Open WhatsApp with Full Details
             const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`;
             window.open(whatsappUrl, '_blank');
         }
 
-        function copyFullNewsText() {
-            const article = newsArticles.find(a => a.id === currentShareId);
-            if (!article) return;
-
-            const fullText = formatFullShareMessage(article);
-            const tempInput = document.createElement('textarea');
-            tempInput.value = fullText;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-
-            showToast("పూర్తి వార్త వివరాలు కాపీ అయ్యాయి!");
-        }
-
-        async function shareViaNativeOrWhatsApp() {
-            const article = newsArticles.find(a => a.id === currentShareId);
-            if (!article) return;
-
-            const fullText = formatFullShareMessage(article);
-
-            // Try sharing actual Image File + Full Content via Web Share API (Supported on Mobile Browsers)
-            if (navigator.share) {
+        function generateNewsPosterFile(article) {
+            return new Promise((resolve) => {
                 try {
-                    const sharePayload = {
-                        title: article.title,
-                        text: fullText
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 900;
+                    canvas.height = 950;
+                    const ctx = canvas.getContext('2d');
+
+                    // Background
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, 900, 950);
+
+                    // Top Brand Header
+                    const grad = ctx.createLinearGradient(0, 0, 900, 0);
+                    grad.addColorStop(0, '#db2777');
+                    grad.addColorStop(1, '#9d174d');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, 900, 95);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 34px sans-serif';
+                    ctx.fillText('📡 తెలంగాణ SPOTLIGHT LIVE', 35, 60);
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = 'bold 22px sans-serif';
+                    ctx.fillText(`${article.district.split(' ')[0]} • ${article.village}`, 580, 58);
+
+                    const finishPoster = () => {
+                        // Headline
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = 'bold 34px sans-serif';
+                        const words = article.title.split(' ');
+                        let line = '';
+                        let y = 570;
+                        for (let n = 0; n < words.length; n++) {
+                            const testLine = line + words[n] + ' ';
+                            if (ctx.measureText(testLine).width > 820 && n > 0) {
+                                ctx.fillText(line, 40, y);
+                                line = words[n] + ' ';
+                                y += 44;
+                            } else {
+                                line = testLine;
+                            }
+                        }
+                        ctx.fillText(line, 40, y);
+
+                        // Snippet
+                        y += 45;
+                        ctx.fillStyle = '#334155';
+                        ctx.font = '24px sans-serif';
+                        const descWords = article.content.slice(0, 260).split(' ');
+                        let dLine = '';
+                        for (let n = 0; n < descWords.length; n++) {
+                            const testLine = dLine + descWords[n] + ' ';
+                            if (ctx.measureText(testLine).width > 820 && n > 0) {
+                                ctx.fillText(dLine, 40, y);
+                                dLine = descWords[n] + ' ';
+                                y += 34;
+                                if (y > 850) break;
+                            } else {
+                                dLine = testLine;
+                            }
+                        }
+                        if (y <= 850) ctx.fillText(dLine + '...', 40, y);
+
+                        // Footer bar
+                        ctx.fillStyle = '#f1f5f9';
+                        ctx.fillRect(0, 885, 900, 65);
+                        ctx.fillStyle = '#be185d';
+                        ctx.font = 'bold 22px sans-serif';
+                        ctx.fillText(`రిపోర్టర్: ${article.author}  |  తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్`, 40, 925);
+
+                        canvas.toBlob((blob) => {
+                            if (blob) {
+                                resolve(new File([blob], 'Telangana_Spotlight_News.jpg', { type: 'image/jpeg' }));
+                            } else {
+                                resolve(null);
+                            }
+                        }, 'image/jpeg', 0.88);
                     };
 
-                    // Attempt to attach image blob as a file so image + full text share together
                     if (article.mediaType === 'image' && article.mediaUrl) {
-                        const response = await fetch(article.mediaUrl);
-                        const blob = await response.blob();
-                        const file = new File([blob], 'telangana_spotlight_news.jpg', { type: blob.type || 'image/jpeg' });
-                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                            sharePayload.files = [file];
-                        }
+                        const img = new Image();
+                        img.crossOrigin = 'anonymous';
+                        img.onload = () => {
+                            ctx.drawImage(img, 0, 95, 900, 420);
+                            finishPoster();
+                        };
+                        img.onerror = () => {
+                            ctx.fillStyle = '#1e293b';
+                            ctx.fillRect(0, 95, 900, 420);
+                            finishPoster();
+                        };
+                        img.src = article.mediaUrl;
+                    } else {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(0, 95, 900, 420);
+                        finishPoster();
                     }
-
-                    await navigator.share(sharePayload);
-                    showToast("వార్త విజయవంతంగా షేర్ చేయబడింది!");
-                    return;
-                } catch (err) {
-                    // Fallback to WhatsApp Web/App URL if user cancels or file fetch blocked by CORS
+                } catch (e) {
+                    resolve(null);
                 }
-            }
-
-            // Fallback: Open WhatsApp with Full Details + Image URL
-            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`;
-            window.open(whatsappUrl, '_blank');
+            });
         }
 
         function copyFullNewsText() {
@@ -2708,6 +2878,8 @@
             handleAdImagePreview,
             handleAdSubmit,
             deleteAd,
+            exportBackupData,
+            importBackupData,
             setNewsScope,
             filterByCategory,
             toggleDirectoryCollapse,
