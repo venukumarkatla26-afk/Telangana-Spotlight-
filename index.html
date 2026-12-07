@@ -4,6 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#db2777">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="తెలంగాణ Spotlight">
     <title>తెలంగాణ Spotlight - మీ ఊరి వార్తలు మీ చేతిలో</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -120,7 +124,10 @@
                     పబ్లిష్ అయినవి (<span id="publishedCountTab">0</span>)
                 </button>
                 <button onclick="openAdModal()" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 transition flex items-center justify-center gap-1">
-                    <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> + Ad వేయండి
+                    <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> + Ad వేయండి (Admin Only)
+                </button>
+                <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">
+                    Logout
                 </button>
             </div>
         </div>
@@ -133,6 +140,14 @@
 
     <!-- Main Content Area -->
     <main class="max-w-6xl mx-auto px-4 py-5">
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-2">
+            <button onclick="filterByCategory('ALL')" class="cat-btn active shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-600 text-white shadow-sm transition">అన్నీ</button>
+            <button onclick="filterByCategory('అభివృద్ధి')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">అభివృద్ధి</button>
+            <button onclick="filterByCategory('వ్యవసాయం')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">వ్యవసాయం</button>
+            <button onclick="filterByCategory('రాజకీయాలు')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">రాజకీయాలు</button>
+            <button onclick="filterByCategory('విద్య & ఉద్యోగాలు')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">విద్య & ఉద్యోగాలు</button>
+            <button onclick="filterByCategory('ఆధ్యాత్మికం & జాతరలు')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">జాతరలు</button>
             <button onclick="filterByCategory('క్రైమ్ & ప్రమాదాలు')" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition">ప్రజా సమస్యలు</button>
         </div>
 
@@ -452,8 +467,8 @@
     </div>
 
     <!-- 5. App Download Modal -->
-    <div id="appDownloadModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden text-center">
+    <div id="appDownloadModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden text-center my-4">
             <div class="gradient-header text-white p-6 relative">
                 <button onclick="closeAppDownloadModal()" class="absolute top-4 right-4 text-white/80 hover:text-white">
                     <i data-lucide="x" class="w-6 h-6"></i>
@@ -462,31 +477,68 @@
                     <i data-lucide="smartphone" class="w-9 h-9"></i>
                 </div>
                 <h3 class="text-xl font-extrabold">తెలంగాణ Spotlight మొబైల్ యాప్</h3>
-                <p class="text-xs text-pink-100 mt-1">మీ ఊరి వార్తలు ఎప్పటికప్పుడు మీ ఫోన్‌లో!</p>
+                <p class="text-xs text-pink-100 mt-1">Android & iPhone లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి</p>
             </div>
 
-            <div class="p-6 space-y-4">
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2.5 text-xs text-slate-700">
-                    <p class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
-                        <span>యాప్ ఇన్‌స్టాల్ చేసుకునే విధానం:</span>
+            <div class="p-5 space-y-4 text-left">
+                <!-- Android Instructions -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-800">
+                    <p class="font-extrabold text-emerald-900 text-sm flex items-center gap-1.5">
+                        <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Android ఫోన్ (Chrome) లో ఇన్‌స్టాల్ విధానం:</span>
                     </p>
-                    <p>1. క్రింది <strong>"Download App (APK / Web App)"</strong> బటన్ నొక్కండి.</p>
-                    <p>2. మీ ఫోన్ బ్రౌజర్ మెనూ (⋮ లేదా Share) లో <strong>"Add to Home Screen" / "Install App"</strong> ఎంచుకోండి.</p>
-                    <p>3. నేరుగా మీ హోమ్ స్క్రీన్ పై తెలంగాణ Spotlight యాప్ ఐకాన్ వస్తుంది!</p>
+                    <p>1. ముందుగా ఈ పేజీని మీ ఫోన్ <strong>Chrome Browser</strong> లో ఓపెన్ చేయండి.</p>
+                    <p>2. Chrome పైన కుడివైపు ఉన్న <strong>3 చుక్కలు (⋮)</strong> నొక్కండి.</p>
+                    <p>3. <strong>"Add to Home screen"</strong> లేదా <strong>"Install app"</strong> నొక్కండి — వెంటనే మీ ఫోన్‌లో యాప్ ఇన్‌స్టాల్ అవుతుంది!</p>
                 </div>
 
-                <div class="grid grid-cols-1 gap-2.5">
+                <!-- iPhone Instructions -->
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-800">
+                    <p class="font-extrabold text-blue-900 text-sm flex items-center gap-1.5">
+                        <i data-lucide="tablet-smartphone" class="w-4 h-4 text-blue-600"></i>
+                        <span>iPhone (Safari) లో ఇన్‌స్టాల్ విధానం:</span>
+                    </p>
+                    <p>1. క్రింద ఉన్న <strong>Share (⬆️)</strong> బటన్ నొక్కండి.</p>
+                    <p>2. క్రిందికి స్క్రోల్ చేసి <strong>"Add to Home Screen"</strong> నొక్కండి.</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5 pt-1">
                     <button onclick="triggerAppInstall()" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-5 rounded-2xl text-sm shadow-lg transition transform active:scale-95">
                         <i data-lucide="download-cloud" class="w-5 h-5"></i>
-                        <span>ఇప్పుడే యాప్ డౌన్‌లోడ్ చేయండి (v2.4)</span>
+                        <span>One-Click Install App ప్రయత్నించండి</span>
                     </button>
-                    <button onclick="downloadOfflineShortcutFile()" class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-xs transition">
-                        <i data-lucide="file-down" class="w-4 h-4"></i>
-                        <span>డైరెక్ట్ App Shortcut ఫైల్ డౌన్‌లోడ్ చేయండి</span>
+                    <button onclick="downloadOfflineShortcutFile()" class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl text-xs transition">
+                        <i data-lucide="file-down" class="w-4 h-4 text-amber-400"></i>
+                        <span>పూర్తి App ఫైల్ (.html) ఫోన్‌లోకి డౌన్‌లోడ్ చేయండి</span>
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 6. Admin Login Modal (Password Protected) -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold flex items-center gap-2">
+                    <i data-lucide="lock" class="w-5 h-5 text-amber-400"></i>
+                    <span>Admin Login (Owner Only)</span>
+                </h3>
+                <button onclick="closeAdminLoginModal()" class="text-white/70 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Admin Password ఎంటర్ చేయండి *</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="Password (Default: admin123)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-pink-600">
+                    <p class="text-[11px] text-slate-500 mt-1">డిఫాల్ట్ పాస్‌వర్డ్: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-pink-700">admin123</code></p>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">రద్దు</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white shadow">Login</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1024,6 +1076,7 @@
         };
 
         // ==================== 2. APPLICATION STATE ====================
+        const ADMIN_SECRET_PASS = "admin123"; // Owner Admin Password
         let isAdminMode = false;
         let adminTab = 'pending'; // 'pending' | 'published'
         let selectedCategory = 'ALL';
@@ -1039,113 +1092,45 @@
             deferredInstallPrompt = e;
         });
 
-        // Sponsored Ads Data
-        let sponsoredAds = [
-            {
-                id: "ad_1",
-                title: "శ్రీ వెంకటేశ్వర సిల్క్స్ & జ్యువెలర్స్ - పండుగ ప్రత్యేక ఆఫర్!",
-                desc: "పెళ్లి పట్టు చీరలు మరియు బంగారు ఆభరణాలపై 25% వరకు ప్రత్యేక తగ్గింపు. నేడే విచ్చేయండి!",
-                district: "ALL",
-                contact: "📞 98480 22334 • అన్ని ప్రధాన నగరాల్లో",
-                imageUrl: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80"
-            },
-            {
-                id: "ad_2",
-                title: "తెలంగాణ అగ్రి సీడ్స్ & ఫర్టిలైజర్స్ - రైతు నేస్తం",
-                desc: "అధిక దిగుబడినిచ్చే నాణ్యమైన వరి, పత్తి విత్తనాలు మరియు సేంద్రియ ఎరువులు మా వద్ద లభించును.",
-                district: "ALL",
-                contact: "📞 90001 55667 • హోమ్ డెలివరీ కలదు",
-                imageUrl: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80"
-            }
-        ];
+        // Sponsored Ads Data (Only Admin can add or delete ads)
+        let sponsoredAds = [];
 
         // User session interactions (likes/unlikes/viewed)
         let userLikes = new Set();
         let userUnlikes = new Set();
 
-        // Initial Sample News Data (Telugu Local News)
-        let newsArticles = [
-            {
-                id: "news_1",
-                status: "published",
-                district: "వరంగల్ (Warangal)",
-                mandal: "నర్సంపేట (Narsampet)",
-                village: "మాదన్నపేట",
-                category: "వ్యవసాయం",
-                title: "మాదన్నపేట చెరువుకు జలకళ.. ఆనందంలో ఆయకట్టు రైతులు!",
-                content: "నర్సంపేట మండలం మాదన్నపేట పెద్ద చెరువులోకి భారీగా వరద నీరు చేరడంతో చెరువు మత్తడి దుంకుతోంది. దీనివల్ల సుమారు 1,500 ఎకరాల వరి పంటకు సాగునీటి ఢోకా లేదని స్థానిక రైతులు హర్షం వ్యక్తం చేస్తున్నారు. చెరువు కట్ట వద్ద రైతులు ప్రత్యేక పూజలు నిర్వహించారు.",
-                author: "వెంకటేష్ గౌడ్",
-                timestamp: "2 గంటల క్రితం",
-                mediaType: "image",
-                mediaUrl: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
-                views: 428,
-                likes: 86,
-                unlikes: 2,
-                comments: [
-                    { user: "శ్రీనివాస్", text: "చాలా సంతోషకరమైన వార్త, ఈసారి పంటలు బాగా పండుతాయి!", time: "1 గంట క్రితం" },
-                    { user: "కవిత", text: "మా ఊరి చెరువు నిండితే పండగే!", time: "35 నిమిషాల క్రితం" }
+        // Initial News Data (Completely empty - only your approved news will appear)
+        let newsArticles = [];
+
+        // ==================== PWA MANIFEST SETUP FOR MOBILE INSTALL ====================
+        function setupMobilePWAManifest() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#db2777"/><circle cx="256" cy="256" r="120" fill="#ffffff"/><circle cx="256" cy="256" r="55" fill="#f59e0b"/></svg>`;
+            const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+            const manifest = {
+                name: "తెలంగాణ Spotlight News",
+                short_name: "TS Spotlight",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#ffffff",
+                theme_color: "#db2777",
+                icons: [
+                    { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+                    { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
                 ]
-            },
-            {
-                id: "news_2",
-                status: "published",
-                district: "హైదరాబాద్ (Hyderabad)",
-                mandal: "అంబర్‌పేట (Amberpet)",
-                village: "బాగ్ అంబర్‌పేట",
-                category: "అభివృద్ధి",
-                title: "అంబర్‌పేట ఫ్లైఓవర్ పనులు వేగవంతం.. త్వరలోనే ట్రాఫిక్ కష్టాలకు చెక్!",
-                content: "అంబర్‌పేట ప్రధాన రహదారిపై నిర్మిస్తున్న ఫ్లైఓవర్ పనులు తుది దశకు చేరుకున్నాయి. అధికారులు రాత్రింబవళ్లు పనులను పర్యవేక్షిస్తున్నారు. ఈ ఫ్లైఓవర్ అందుబాటులోకి వస్తే ఉప్పల్, రామంతాపూర్ వైపు వెళ్లే ప్రయాణికులకు ట్రాఫిక్ రద్దీ పూర్తిగా తగ్గనుంది.",
-                author: "రాజేష్ కుమార్",
-                timestamp: "4 గంటల క్రితం",
-                mediaType: "image",
-                mediaUrl: "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=900&q=80",
-                views: 912,
-                likes: 154,
-                unlikes: 5,
-                comments: [
-                    { user: "మహేష్", text: "త్వరగా ఓపెన్ చేస్తే చాలా బాగుంటుంది.", time: "2 గంటల క్రితం" }
-                ]
-            },
-            {
-                id: "news_3",
-                status: "published",
-                district: "ములుగు (Mulugu)",
-                mandal: "తాడ్వాయి (Tadvai)",
-                village: "మేడారం",
-                category: "ఆధ్యాత్మికం & జాతరలు",
-                title: "మేడారం సమ్మక్క-సారలమ్మ గద్దెల వద్ద భక్తుల రద్దీ.. ప్రత్యేక ఏర్పాట్లు",
-                content: "ఆదివాసీ కుంభమేళా మేడారం వనదేవతల దర్శనానికి రాష్ట్ర నలుమూలల నుండి భక్తులు భారీగా తరలివస్తున్నారు. భక్తులకు ఎలాంటి అసౌకర్యం కలగకుండా దేవాదాయ శాఖ ఆధ్వర్యంలో తాగునీరు, క్యూలైన్ల ఏర్పాట్లు చేశారు.",
-                author: "సమ్మయ్య",
-                timestamp: "5 గంటల క్రితం",
-                mediaType: "image",
-                mediaUrl: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80",
-                views: 645,
-                likes: 132,
-                unlikes: 1,
-                comments: []
-            },
-            {
-                id: "news_pending_1",
-                status: "pending",
-                district: "కరీంనగర్ (Karimnagar)",
-                mandal: "జమ్మికుంట (Jammikunta)",
-                village: "జమ్మికుంట",
-                category: "క్రైమ్ & ప్రమాదాలు",
-                title: "జమ్మికుంట ప్రధాన కూడలిలో వీధి దీపాలు వెలగక ఇబ్బందులు",
-                content: "జమ్మికుంట బస్టాండ్ సమీపంలోని ప్రధాన రహదారిపై గత వారం రోజులుగా వీధి దీపాలు వెలగకపోవడంతో రాత్రి వేళల్లో వాహనదారులు, పాదచారులు తీవ్ర ఇబ్బందులు పడుతున్నారు. మున్సిపల్ అధికారులు వెంటనే స్పందించి మరమ్మతులు చేయాలని స్థానికులు కోరుతున్నారు.",
-                author: "అనిల్ కుమార్",
-                timestamp: "10 నిమిషాల క్రితం (Approval Pending)",
-                mediaType: "image",
-                mediaUrl: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80",
-                views: 1,
-                likes: 0,
-                unlikes: 0,
-                comments: []
-            }
-        ];
+            };
+
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestURL;
+            document.head.appendChild(link);
+        }
 
         // ==================== 3. INITIALIZATION & DROPDOWNS ====================
         window.onload = function () {
+            setupMobilePWAManifest();
             lucide.createIcons();
             populateDistrictDropdowns();
             updateAdminCounts();
@@ -1336,9 +1321,9 @@
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Ad
                             </button>
                         ` : `
-                            <button onclick="openAdModal()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-                                మీ ప్రకటన వేయండి
-                            </button>
+                            <span class="bg-amber-100 text-amber-900 text-[11px] font-bold px-3 py-1.5 rounded-xl border border-amber-300">
+                                Official Ad
+                            </span>
                         `}
                     </div>
                 </div>
@@ -1370,7 +1355,7 @@
                     ${isAdminMode ? `
                         <button onclick="deleteAd('${ad.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg text-[11px]">Delete Ad</button>
                     ` : `
-                        <button onclick="openAdModal()" class="text-pink-700 hover:underline">+ Ad పోస్ట్ చేయండి</button>
+                        <span class="text-slate-500 text-[11px]">Verified Ad</span>
                     `}
                 </div>
             `;
@@ -1378,6 +1363,10 @@
         }
 
         function openAdModal() {
+            if (!isAdminMode) {
+                showToast("కేవలం Admin మాత్రమే ప్రకటనలు (Ads) పోస్ట్ చేయగలరు!");
+                return;
+            }
             tempAdImage = null;
             document.getElementById('adModal').classList.remove('hidden');
             lucide.createIcons();
@@ -1396,6 +1385,10 @@
 
         function handleAdSubmit(event) {
             event.preventDefault();
+            if (!isAdminMode) {
+                showToast("అనుమతి లేదు! Admin Login అవసరం.");
+                return;
+            }
             const title = document.getElementById('adTitle').value.trim();
             const desc = document.getElementById('adDesc').value.trim();
             const district = document.getElementById('adDistrict').value;
@@ -1443,7 +1436,7 @@
                 }
                 deferredInstallPrompt = null;
             } else {
-                showToast("బ్రౌజర్ మెనూలో 'Add to Home Screen' నొక్కి యాప్ ఇన్‌స్టాల్ చేసుకోండి!");
+                showToast("Chrome మెనూ (⋮) నొక్కి 'Add to Home screen' ఎంచుకోండి!");
             }
         }
 
@@ -1743,22 +1736,49 @@
 
         // ==================== 6. ADMIN APPROVAL, EDIT & DELETE ====================
         function toggleAdminMode() {
-            isAdminMode = !isAdminMode;
-            const banner = document.getElementById('adminBanner');
-            const btn = document.getElementById('adminToggleBtn');
+            if (!isAdminMode) {
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminLoginModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+                lucide.createIcons();
+            } else {
+                logoutAdmin();
+            }
+        }
 
-            if (isAdminMode) {
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const enteredPass = document.getElementById('adminPasswordInput').value;
+            if (enteredPass === ADMIN_SECRET_PASS) {
+                isAdminMode = true;
+                closeAdminLoginModal();
+                const banner = document.getElementById('adminBanner');
+                const btn = document.getElementById('adminToggleBtn');
                 banner.classList.remove('hidden');
                 btn.classList.add('bg-amber-400', 'text-slate-900', 'border-amber-300');
                 btn.classList.remove('bg-white/15', 'text-white');
-                showToast("Admin Panel ఓపెన్ అయింది");
+                renderTopAds();
+                renderNewsFeed();
+                showToast("Admin Login విజయవంతం! పూర్తి కంట్రోల్ మీ చేతిలో ఉంది.");
             } else {
-                banner.classList.add('hidden');
-                btn.classList.remove('bg-amber-400', 'text-slate-900', 'border-amber-300');
-                btn.classList.add('bg-white/15', 'text-white');
-                showToast("Public News View లోకి మారారు");
+                showToast("తప్పు పాస్‌వర్డ్! సరైన Admin Password ఎంటర్ చేయండి.");
             }
+        }
+
+        function logoutAdmin() {
+            isAdminMode = false;
+            const banner = document.getElementById('adminBanner');
+            const btn = document.getElementById('adminToggleBtn');
+            banner.classList.add('hidden');
+            btn.classList.remove('bg-amber-400', 'text-slate-900', 'border-amber-300');
+            btn.classList.add('bg-white/15', 'text-white');
+            renderTopAds();
             renderNewsFeed();
+            showToast("Admin Logout అయ్యారు.");
         }
 
         function setAdminTab(tab) {
