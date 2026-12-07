@@ -2524,14 +2524,98 @@
         }
 
         function formatFullShareMessage(article) {
+            const mediaInfo = (article.mediaUrl && !article.mediaUrl.startsWith('data:'))
+                ? `\n🖼️ *ఫోటో/వీడియో:* ${article.mediaUrl}`
+                : '';
+
             return `🔴 *తెలంగాణ SPOTLIGHT - లోకల్ న్యూస్*\n` +
                    `📍 *ప్రాంతం:* ${article.district}, ${article.mandal}, ${article.village}\n` +
                    `🏷️ *విభాగం:* ${article.category}\n\n` +
                    `📰 *${article.title}*\n\n` +
                    `${article.content}\n\n` +
-                   `✍️ *రిపోర్టర్:* ${article.author}\n` +
-                   `🖼️ *ఫోటో/వీడియో లింక్:* ${article.mediaUrl}\n` +
+                   `✍️ *రిపోర్టర్:* ${article.author}${mediaInfo}\n` +
                    `📲 _మరిన్ని లోకల్ వార్తల కోసం తెలంగాణ Spotlight చూడండి!_`;
+        }
+
+        function dataURLtoFile(dataUrl, filename) {
+            try {
+                const arr = dataUrl.split(',');
+                const mimeMatch = arr[0].match(/:(.*?);/);
+                const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+                const bstr = atob(arr[1]);
+                let n = bstr.length;
+                const u8arr = new Uint8Array(n);
+                while (n--) {
+                    u8arr[n] = bstr.charCodeAt(n);
+                }
+                return new File([u8arr], filename, { type: mime });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function shareViaNativeOrWhatsApp() {
+            const article = newsArticles.find(a => a.id === currentShareId);
+            if (!article) return;
+
+            const fullText = formatFullShareMessage(article);
+
+            if (navigator.share) {
+                try {
+                    let fileToShare = null;
+                    if (article.mediaType === 'image' && article.mediaUrl) {
+                        if (article.mediaUrl.startsWith('data:image/')) {
+                            fileToShare = dataURLtoFile(article.mediaUrl, 'telangana_spotlight_news.jpg');
+                        } else {
+                            try {
+                                const response = await fetch(article.mediaUrl);
+                                const blob = await response.blob();
+                                fileToShare = new File([blob], 'telangana_spotlight_news.jpg', { type: blob.type || 'image/jpeg' });
+                            } catch (e) {
+                                fileToShare = null;
+                            }
+                        }
+                    }
+
+                    if (fileToShare && navigator.canShare && navigator.canShare({ files: [fileToShare] })) {
+                        await navigator.share({
+                            title: article.title,
+                            text: fullText,
+                            files: [fileToShare]
+                        });
+                        showToast("ఫోటో & పూర్తి వార్త విజయవంతంగా షేర్ అయ్యాయి!");
+                        return;
+                    }
+
+                    await navigator.share({
+                        title: article.title,
+                        text: fullText
+                    });
+                    showToast("పూర్తి వార్త విజయవంతంగా షేర్ చేయబడింది!");
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // Fallback: Open WhatsApp with Full Details (clean text without huge base64 URL)
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function copyFullNewsText() {
+            const article = newsArticles.find(a => a.id === currentShareId);
+            if (!article) return;
+
+            const fullText = formatFullShareMessage(article);
+            const tempInput = document.createElement('textarea');
+            tempInput.value = fullText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast("పూర్తి వార్త వివరాలు కాపీ అయ్యాయి!");
         }
 
         async function shareViaNativeOrWhatsApp() {
