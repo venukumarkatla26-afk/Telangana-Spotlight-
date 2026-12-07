@@ -1354,6 +1354,86 @@
 
         function updateBreakingTicker() {
             const tickerBar = document.getElementById('breakingTickerBar');
+            const tickerText = document.getElementById('breakingTickerText');
+            if (!tickerBar || !tickerText) return;
+
+            const breakingNews = newsArticles.filter(a => a.status === 'published' && a.isBreaking);
+            if (breakingNews.length > 0) {
+                latestBreakingId = breakingNews[0].id;
+                tickerText.textContent = `${breakingNews[0].district.split(' ')[0]}: ${breakingNews[0].title}`;
+                tickerBar.classList.remove('hidden');
+            } else {
+                latestBreakingId = null;
+                tickerBar.classList.add('hidden');
+            }
+        }
+
+        function openBreakingArticle() {
+            if (latestBreakingId) {
+                openArticleModal(latestBreakingId);
+            }
+        }
+
+        function setNewsScope(scope) {
+            selectedNewsScope = scope;
+            const scopes = ['ALL', 'BREAKING', 'TRENDING', 'DISTRICT', 'MANDAL'];
+            scopes.forEach(s => {
+                const btn = document.getElementById('scope_' + s);
+                if (!btn) return;
+                if (s === scope) {
+                    btn.className = "scope-btn flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition" + (s === 'MANDAL' ? ' col-span-2 sm:col-span-1' : '');
+                } else {
+                    const colorMap = {
+                        'ALL': 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50',
+                        'BREAKING': 'bg-white text-red-600 border border-red-200 hover:bg-red-50',
+                        'TRENDING': 'bg-white text-orange-600 border border-orange-200 hover:bg-orange-50',
+                        'DISTRICT': 'bg-white text-pink-700 border border-pink-200 hover:bg-pink-50',
+                        'MANDAL': 'col-span-2 sm:col-span-1 bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50'
+                    };
+                    btn.className = `scope-btn flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition ${colorMap[s]}`;
+                }
+            });
+
+            const highlightBanner = document.getElementById('scopeHighlightBanner');
+            if (highlightBanner) {
+                if (scope === 'DISTRICT' || scope === 'MANDAL') {
+                    highlightBanner.classList.remove('hidden');
+                } else {
+                    highlightBanner.classList.add('hidden');
+                }
+            }
+            renderNewsFeed();
+        }
+
+        function filterByCategory(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const label = btn.textContent.trim();
+                const isMatch = (cat === 'ALL' && label === 'అన్నీ') ||
+                                (cat === 'ఆధ్యాత్మికం & జాతరలు' && label === 'జాతరలు') ||
+                                (cat === 'క్రైమ్ & ప్రమాదాలు' && label === 'ప్రజా సమస్యలు') ||
+                                (label === cat);
+                if (isMatch) {
+                    btn.className = "cat-btn active shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-600 text-white shadow-sm transition";
+                } else {
+                    btn.className = "cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 transition";
+                }
+            });
+            renderNewsFeed();
+        }
+
+        function populateDistrictDropdowns() {
+            const filterDist = document.getElementById('filterDistrict');
+            const formDist = document.getElementById('formDistrict');
+            const adDist = document.getElementById('adDistrict');
+
+            Object.keys(telanganaLocations).forEach(dist => {
+                if (filterDist) filterDist.add(new Option(dist, dist));
+                if (formDist) formDist.add(new Option(dist, dist));
+                if (adDist) adDist.add(new Option(dist, dist));
+            });
+        }
+
         function resetFilters() {
             document.getElementById('filterDistrict').value = '';
             document.getElementById('filterMandal').innerHTML = '<option value="">అన్ని మండలాలు (Mandals)</option>';
