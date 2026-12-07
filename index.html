@@ -99,42 +99,19 @@
         </div>
     </header>
 
-    <!-- Location Filter Bar (33 Districts, Mandals, Villages) -->
+    <!-- Clean Search Bar (Removed duplicate top location dropdowns; District & Mandal directory below handles browsing) -->
     <section class="bg-white border-b border-slate-200 shadow-sm sticky top-[64px] z-30">
-        <div class="max-w-6xl mx-auto px-4 py-3">
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <div class="flex items-center gap-1.5 text-pink-700 font-bold text-sm shrink-0">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                    <span>ప్రాంతం ఎంచుకోండి:</span>
-                </div>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
-                    <!-- District Dropdown -->
-                    <select id="filterDistrict" onchange="onFilterDistrictChange()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none font-medium">
-                        <option value="">అన్ని జిల్లాలు (33 Districts)</option>
-                    </select>
+        <div class="max-w-6xl mx-auto px-4 py-2.5">
+            <select id="filterDistrict" class="hidden"><option value=""></option></select>
+            <select id="filterMandal" class="hidden"><option value=""></option></select>
+            <select id="filterVillage" class="hidden"><option value=""></option></select>
 
-                    <!-- Mandal Dropdown -->
-                    <select id="filterMandal" onchange="onFilterMandalChange()" disabled class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none font-medium disabled:opacity-50">
-                        <option value="">అన్ని మండలాలు (Mandals)</option>
-                    </select>
-
-                    <!-- Village Dropdown / Search -->
-                    <div class="relative flex gap-2">
-                        <select id="filterVillage" onchange="renderNewsFeed()" disabled class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none font-medium disabled:opacity-50">
-                            <option value="">అన్ని గ్రామాలు (Villages)</option>
-                        </select>
-                        <button onclick="resetFilters()" title="రీసెట్ చేయండి" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl shrink-0 transition">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Instant News Search Bar -->
-            <div class="mt-2.5 relative">
+            <div class="relative flex items-center gap-2">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="newsSearchInput" oninput="renderNewsFeed()" placeholder="వార్త శీర్షిక, గ్రామం, మండలం లేదా రిపోర్టర్ పేరుతో వెతకండి..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl pl-10 pr-4 py-2 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none">
+                <button onclick="resetFilters()" title="రీసెట్ చేయండి" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl shrink-0 transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
             </div>
         </div>
     </section>
@@ -559,9 +536,12 @@
                         <p id="shareCardContent" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
                     </div>
                     <!-- Bottom Reporter & App Details Footer -->
-                    <div class="px-4 py-3 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px]">
-                        <span id="shareCardAuthor" class="font-bold text-amber-300">✍️ రిపోర్టర్: ...</span>
-                        <span class="font-semibold text-pink-200">📲 తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్</span>
+                    <div class="px-4 py-3 bg-slate-900 text-white flex flex-col gap-1 text-[11px]">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <span id="shareCardAuthor" class="font-bold text-amber-300">✍️ రిపోర్టర్: ...</span>
+                            <span class="font-semibold text-pink-200">📲 తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్</span>
+                        </div>
+                        <span id="shareCardAppLink" class="text-[10px] text-emerald-300 truncate">🔗 App Link: ...</span>
                     </div>
                 </div>
 
@@ -2833,6 +2813,9 @@
             document.getElementById('shareCardTitle').textContent = article.title;
             document.getElementById('shareCardContent').textContent = article.content;
             document.getElementById('shareCardAuthor').textContent = `రిపోర్టర్: ${article.author}`;
+            const appUrl = window.location.href;
+            const linkEl = document.getElementById('shareCardAppLink');
+            if (linkEl) linkEl.textContent = `🔗 App Link: ${appUrl}`;
 
             const mediaBox = document.getElementById('shareCardMedia');
             if (article.mediaType === 'video' && article.mediaUrl) {
@@ -2852,6 +2835,7 @@
         }
 
         function formatFullShareMessage(article) {
+            const appUrl = window.location.href;
             const mediaInfo = (article.mediaUrl && !article.mediaUrl.startsWith('data:'))
                 ? `\n🖼️ *ఫోటో/వీడియో:* ${article.mediaUrl}`
                 : '';
@@ -2862,7 +2846,7 @@
                    `📰 *${article.title}*\n\n` +
                    `${article.content}\n\n` +
                    `✍️ *రిపోర్టర్:* ${article.author}${mediaInfo}\n` +
-                   `📲 _మరిన్ని లోకల్ వార్తల కోసం తెలంగాణ Spotlight చూడండి!_`;
+                   `📲 *తెలంగాణ Spotlight యాప్ లింక్:*\n${appUrl}`;
         }
 
         function dataURLtoFile(dataUrl, filename) {
@@ -2967,7 +2951,7 @@
 
                         const titleBlockH = titleLines.length * 44 + 25;
                         const bodyBlockH = bodyLines.length * 35 + 35;
-                        const footerH = 115;
+                        const footerH = 140;
 
                         // Dynamic total height so BOTH photo and full news fit 100% on one page
                         const totalH = headerH + imgH + 35 + titleBlockH + bodyBlockH + footerH;
@@ -3029,11 +3013,16 @@
 
                         ctx.fillStyle = '#fbbf24';
                         ctx.font = 'bold 24px sans-serif';
-                        ctx.fillText(`✍️ రిపోర్టర్: ${article.author}  |  📍 ${article.district.split(' ')[0]}, ${article.mandal.split(' ')[0]}`, 40, footerY + 45);
+                        ctx.fillText(`✍️ రిపోర్టర్: ${article.author}  |  📍 ${article.district.split(' ')[0]}, ${article.mandal.split(' ')[0]}`, 40, footerY + 42);
 
                         ctx.fillStyle = '#f472b6';
-                        ctx.font = 'bold 21px sans-serif';
-                        ctx.fillText('📲 తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్ — మీ ఊరి వార్తలు మీ చేతిలో', 40, footerY + 88);
+                        ctx.font = 'bold 20px sans-serif';
+                        ctx.fillText('📲 తెలంగాణ Spotlight లోకల్ న్యూస్ యాప్ — మీ ఊరి వార్తలు మీ చేతిలో', 40, footerY + 80);
+
+                        ctx.fillStyle = '#6ee7b7';
+                        ctx.font = 'bold 18px sans-serif';
+                        const shortAppLink = window.location.href.length > 68 ? window.location.href.slice(0, 65) + '...' : window.location.href;
+                        ctx.fillText(`🔗 App Link: ${shortAppLink}`, 40, footerY + 114);
 
                         canvas.toBlob((blob) => {
                             if (blob) {
