@@ -700,6 +700,37 @@
       });
     }
 
+    // Convert dataURL or image URL into a real File object so original photo is shared along with news
+    async function imageSourceToFile(src, fileName = "telangana-spotlight-news.jpg") {
+      if (!src) return null;
+
+      if (src.startsWith("data:")) {
+        const [meta, base64Data] = src.split(",");
+        const mimeMatch = meta.match(/data:(.*?);base64/);
+        const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+        const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+        const byteString = atob(base64Data);
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: mime });
+        return new File([blob], `${fileName}.${ext}`, { type: mime });
+      }
+
+      try {
+        const res = await fetch(src, { mode: "cors" });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        const mime = blob.type || "image/jpeg";
+        const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+        return new File([blob], `${fileName}.${ext}`, { type: mime });
+      } catch (err) {
+        return null;
+      }
+    }
+
     async function uploadVideoToStorage(file, folder = "news_videos") {
       if (!file) return "";
       if (file.size > 30 * 1024 * 1024) {
@@ -1318,19 +1349,60 @@
       } catch (e) {}
     };
 
-    window.shareStory = (id) => {
+    // Share news WITH its original image file whenever supported
+    window.shareStory = async (id) => {
       const story = approvedNews.find((n) => n.id === id);
       if (!story) return;
-      const text = `*తెలంగాణ Spotlight* 📰\n📍 ${story.mandal}, ${story.district}\n\n*${story.title}*\n${story.body.slice(0, 140)}...\n\nపూర్తి వార్తల కోసం:\n${window.location.href}`;
+
+      const text = `*తెలంగాణ Spotlight* 📰
+📍 ${story.mandal}, ${story.district}
+
+*${story.title}*
+${story.body.slice(0, 160)}...
+
+పూర్తి వార్తల కోసం:
+${window.location.href}`;
+
+      const imageFile = story.image ? await imageSourceToFile(story.image, "spotlight-news") : null;
+
       if (navigator.share) {
-        navigator.share({ title: story.title, text, url: window.location.href });
-      } else {
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+        try {
+          if (imageFile && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+            await navigator.share({
+              title: story.title,
+              text,
+              files: [imageFile]
+            });
+            return;
+          }
+          await navigator.share({
+            title: story.title,
+            text,
+            url: window.location.href
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
       }
+
+      // Desktop / fallback: download original image and open WhatsApp with news text
+      if (imageFile) {
+        const dlUrl = URL.createObjectURL(imageFile);
+        const a = document.createElement("a");
+        a.href = dlUrl;
+        a.download = imageFile.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
     };
 
     window.shareApp = () => {
-      const text = `*తెలంగాణ Spotlight* — తెలంగాణ 33 జిల్లాల లోకల్ న్యూస్ పేపర్! మీ ఊరు, మండలం తాజా వార్తల కోసం ఇప్పుడే ఓపెన్ చేయండి:\n${window.location.href}`;
+      const text = `*తెలంగాణ Spotlight* — తెలంగాణ 33 జిల్లాల లోకల్ న్యూస్ పేపర్! మీ ఊరు, మండలం తాజా వార్తల కోసం ఇప్పుడే ఓపెన్ చేయండి:
+${window.location.href}`;
       if (navigator.share) {
         navigator.share({ title: "తెలంగాణ Spotlight", text, url: window.location.href });
       } else {
