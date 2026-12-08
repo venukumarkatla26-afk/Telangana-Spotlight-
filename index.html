@@ -139,9 +139,9 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="openAppInstallModal()" title="యాప్ ఇన్‌స్టాల్ & లింక్" class="px-2 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-[11px] font-extrabold shadow flex items-center gap-1 transition active:scale-95">
-                        <span>📲</span>
-                        <span class="hidden sm:inline">App</span>
+                    <button onclick="openAppInstallModal()" title="యాప్ ఇన్‌స్టాల్ & Play Store" class="px-2 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-[11px] font-extrabold shadow flex items-center gap-1 transition active:scale-95">
+                        <span>▶️</span>
+                        <span class="hidden sm:inline">Install App</span>
                     </button>
                     <button id="viewModeToggleBtn" onclick="toggleViewMode()" title="పేజీలు / లిస్ట్ వ్యూ మార్చండి" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold border border-white/20 flex items-center gap-1 transition active:scale-95">
                         <span id="viewModeIcon">📖</span>
@@ -164,6 +164,17 @@
                 </div>
             </div>
         </header>
+
+        <!-- Future Top Ad Bar Slot (Visible when Top Ad is active or Admin preview) -->
+        <div id="topFutureAdBar" class="hidden bg-gradient-to-r from-amber-100 via-yellow-50 to-pink-100 border-b border-amber-300 px-3 py-1.5">
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-amber-300 text-[9px] font-black shrink-0">AD</span>
+                    <span id="topAdBarText" class="font-extrabold text-slate-900 truncate"></span>
+                </div>
+                <a id="topAdBarCta" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-[10px] font-black shrink-0">చూడండి ↗</a>
+            </div>
+        </div>
 
         <!-- Region & Category Strip -->
         <section class="bg-white/95 backdrop-blur border-b border-pink-200 shadow-xs">
@@ -200,6 +211,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button onclick="openAdModal()" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 text-[11px] font-extrabold">📢 Add Ad</button>
+                    <button onclick="openPlayStoreSettingsModal()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-extrabold">▶️ Play Store Link</button>
                     <button onclick="exportFullBackup()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-extrabold">💾 Backup</button>
                     <label class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-extrabold cursor-pointer">
                         📥 Restore
@@ -233,6 +245,23 @@
 
         <!-- Standard Scroll List View -->
         <div id="listModeContainer" class="hidden space-y-3 pb-10"></div>
+
+        <!-- Future Bottom Sticky/Footer Ad Bar Slot -->
+        <div id="bottomFutureAdBar" class="hidden mt-2 mb-12 bg-white border border-amber-300 rounded-2xl p-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="bottomAdBarImg" src="" alt="Ad" class="hidden w-11 h-11 rounded-xl object-cover border border-amber-200 shrink-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 text-[9px] font-black">SPONSORED AD</span>
+                            <h4 id="bottomAdBarTitle" class="text-xs font-black text-slate-900 truncate"></h4>
+                        </div>
+                        <p id="bottomAdBarDesc" class="text-[11px] text-slate-600 truncate"></p>
+                    </div>
+                </div>
+                <a id="bottomAdBarCta" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl bg-zinc-900 text-amber-300 text-[11px] font-black shrink-0">Open ↗</a>
+            </div>
+        </div>
     </main>
 
     <!-- Stylish Compact Floating Write News Button -->
@@ -256,27 +285,27 @@
                 <!-- Trending News Toggle -->
                 <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer">
                     <div>
-                        <span class="font-black text-amber-950 block">🔥 రాష్ట్ర స్థాయి / ట్రెండింగ్ వార్త</span>
-                        <span class="text-[10px] text-amber-800">ఆన్ చేస్తే ఎలాంటి జిల్లా, మండలం అవసరం లేకుండా రాష్ట్ర స్థాయిలో పబ్లిష్ అవుతుంది</span>
+                        <span class="font-black text-amber-900 block">🔥 ట్రెండింగ్ / రాష్ట్ర స్థాయి వార్త</span>
+                        <span class="text-[10px] text-amber-700">రాష్ట్ర స్థాయి వార్త అయితే జిల్లా, మండలం అవసరం లేదు</span>
                     </div>
                     <input type="checkbox" id="isTrendingCheckbox" onchange="toggleTrendingMandalVisibility()" class="w-4 h-4 accent-pink-600">
                 </label>
 
                 <div id="formLocationGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div id="formDistrictContainer">
-                        <label class="block font-extrabold text-slate-700 mb-1">జిల్లా ఎంచుకోండి *</label>
-                        <select id="formDistrict" required onchange="populateFormMandals()" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800 focus:outline-none focus:border-pink-500"></select>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">జిల్లా (District) *</label>
+                        <select id="formDistrict" onchange="populateFormMandals()" required class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800"></select>
                     </div>
-                    <div id="formMandalContainer">
-                        <label class="block font-extrabold text-slate-700 mb-1">మండలం ఎంచుకోండి *</label>
-                        <select id="formMandal" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800 focus:outline-none focus:border-pink-500"></select>
+                    <div id="formMandalWrapper">
+                        <label class="block font-extrabold text-slate-700 mb-1">మండలం (Mandal) *</label>
+                        <select id="formMandal" required class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800"></select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block font-extrabold text-slate-700 mb-1">వార్త విభాగం *</label>
-                        <select id="formCategory" required class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800 focus:outline-none focus:border-pink-500">
+                        <label class="block font-extrabold text-slate-700 mb-1">విభాగం (Category) *</label>
+                        <select id="formCategory" required class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800">
                             <option value="రాజకీయాలు">రాజకీయాలు</option>
                             <option value="ప్రజా సమస్యలు">ప్రజా సమస్యలు</option>
                             <option value="అభివృద్ధి">అభివృద్ధి</option>
@@ -288,40 +317,37 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-extrabold text-slate-700 mb-1">రిపోర్టర్ పేరు *</label>
-                        <input type="text" id="formReporter" required maxlength="60" placeholder="మీ పేరు / విలేకరి పేరు" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800 focus:outline-none focus:border-pink-500">
+                        <label class="block font-extrabold text-slate-700 mb-1">విలేకరి / మీ పేరు *</label>
+                        <input type="text" id="formReporter" required maxlength="60" placeholder="ఉదా: రమేష్ (విలేకరి)" class="w-full px-3 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-500 font-semibold">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block font-extrabold text-slate-700 mb-1">వార్త హెడ్‌లైన్ (పెద్ద అక్షరాలతో వస్తుంది) *</label>
-                    <input type="text" id="formTitle" required maxlength="180" placeholder="ఆకర్షణీయమైన వార్త శీర్షిక రాయండి..." class="w-full px-3 py-2 rounded-xl border border-pink-200 font-bold text-slate-900 focus:outline-none focus:border-pink-500">
+                    <label class="block font-extrabold text-slate-700 mb-1">వార్త హెడ్‌లైన్ (శీర్షిక) *</label>
+                    <input type="text" id="formTitle" required maxlength="180" placeholder="ముఖ్య వార్త హెడ్‌లైన్ రాయండి..." class="w-full px-3 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-500 font-bold">
                 </div>
 
                 <div>
                     <label class="block font-extrabold text-slate-700 mb-1">పూర్తి వార్త వివరాలు *</label>
-                    <textarea id="formContent" required rows="5" maxlength="5000" placeholder="వార్తకు సంబంధించిన పూర్తి సమాచారం వివరంగా రాయండి..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-slate-800 leading-relaxed focus:outline-none focus:border-pink-500"></textarea>
+                    <textarea id="formContent" rows="5" required maxlength="4000" placeholder="వార్త పూర్తి సమాచారం ఇక్కడ రాయండి..." class="w-full px-3 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4">
-                    <label class="flex items-center gap-1.5 font-bold text-rose-700 cursor-pointer">
-                        <input type="checkbox" id="formIsBreaking" class="w-4 h-4 accent-rose-600">
-                        <span>⚡ బ్రేకింగ్ న్యూస్</span>
-                    </label>
-                </div>
-
-                <!-- Photo / Video Upload -->
-                <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-pink-300 space-y-2">
-                    <label class="block font-extrabold text-slate-700">📸 ఫోటో లేదా వీడియో జతచేయండి (గరిష్టంగా 8MB)</label>
-                    <input type="file" id="formMediaInput" accept="image/*,video/*" onchange="handleMediaFileSelect(event)" class="w-full text-xs text-slate-600">
-                    <div id="mediaPreviewBox" class="hidden relative mt-2">
-                        <img id="imagePreviewEl" class="hidden w-full max-h-48 object-cover rounded-xl border border-slate-200" alt="Preview">
-                        <video id="videoPreviewEl" class="hidden w-full max-h-48 rounded-xl border border-slate-200" controls></video>
-                        <button type="button" onclick="clearSelectedMedia()" class="mt-1.5 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">🗑️ మీడియా తొలగించు</button>
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">📷 ఫోటో లేదా 🎥 వీడియో (ఐచ్ఛికం)</label>
+                    <input type="file" id="formMediaInput" accept="image/*,video/*" onchange="handleMediaFileSelect(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-100 file:text-pink-800 hover:file:bg-pink-200">
+                    <div id="mediaPreviewBox" class="hidden mt-2 relative rounded-xl overflow-hidden border border-pink-200 bg-slate-100">
+                        <img id="imagePreviewEl" class="hidden max-h-44 w-full object-contain mx-auto" alt="Preview">
+                        <video id="videoPreviewEl" class="hidden max-h-44 w-full mx-auto" controls></video>
+                        <button type="button" onclick="clearSelectedMedia()" class="absolute top-1.5 right-1.5 bg-rose-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow">✕ తొలగించు</button>
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black text-sm shadow-lg transition active:scale-98">
+                <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                    <input type="checkbox" id="formIsBreaking" class="w-4 h-4 accent-pink-600">
+                    <span class="font-bold text-slate-700">⚡ బ్రేకింగ్ న్యూస్ టిక్కర్‌లో చూపించు</span>
+                </label>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black text-sm shadow-md transition active:scale-98">
                     🚀 వార్త పబ్లిష్ చేయండి
                 </button>
             </form>
@@ -330,68 +356,99 @@
 
     <!-- Admin Login Modal -->
     <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-pink-200 space-y-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-pink-200 space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-black text-slate-900">🛡️ Admin లాగిన్</h3>
                 <button onclick="closeAdminLoginModal()" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
             </div>
-            <p class="text-xs text-slate-600">వార్తలను అప్రూవ్ చేయడానికి, ఎడిట్/డిలీట్ చేయడానికి మరియు Ads & Backup నిర్వహించడానికి Admin పాస్‌వర్డ్ నమోదు చేయండి.</p>
-            <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="పాస్‌వర్డ్ నమోదు చేయండి..." class="w-full px-3.5 py-2.5 rounded-xl border border-pink-300 text-sm font-bold focus:outline-none focus:border-pink-600">
+            <p class="text-xs text-slate-500">వార్తలను Edit / Delete / Approve చేయడానికి మరియు ప్రకటనలు జోడించడానికి Admin పాస్‌వర్డ్ నమోదు చేయండి.</p>
+            <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Admin పాస్‌వర్డ్ నమోదు చేయండి" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-300 text-sm font-bold focus:outline-none focus:border-pink-600">
             <p id="adminLockoutMsg" class="hidden text-[11px] font-bold text-rose-600"></p>
-            <button onclick="verifyAdminLogin()" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-black text-sm">లాగిన్ అవ్వండి</button>
+            <button onclick="verifyAdminLogin()" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-black text-sm shadow">లాగిన్ అవ్వండి</button>
         </div>
     </div>
 
-    <!-- Add Advertisement Modal -->
+    <!-- Add Sponsored Ad Modal -->
     <div id="adModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-pink-200 space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-black text-pink-900">📢 కొత్త ప్రకటన (Ad) జతచేయండి</h3>
+                <h3 class="text-base font-black text-slate-900">📢 కొత్త ప్రకటన (Ad Bar) జోడించండి</h3>
                 <button onclick="closeAdModal()" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
             </div>
             <form onsubmit="handleAddAdSubmit(event)" class="space-y-2.5 text-xs">
                 <div>
-                    <label class="block font-extrabold text-slate-700 mb-1">ప్రకటన శీర్షిక *</label>
-                    <input type="text" id="adTitleInput" required maxlength="100" placeholder="ఉదా: మీ వ్యాపార ప్రకటనల కోసం సంప్రదించండి" class="w-full px-3 py-2 rounded-xl border border-pink-200 font-bold">
+                    <label class="block font-extrabold text-slate-700 mb-1">ప్రకటన స్థానం (Ad Bar Slot) *</label>
+                    <select id="adSlotSelect" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800">
+                        <option value="news_bottom">📰 ప్రతి వార్త క్రింద (Under Every News Ad Bar)</option>
+                        <option value="top_bar">🔝 పైన హెడర్ క్రింద (Top Future Ad Bar)</option>
+                        <option value="bottom_bar">🔽 స్క్రీన్ క్రింద (Bottom Future Ad Bar)</option>
+                    </select>
                 </div>
                 <div>
-                    <label class="block font-extrabold text-slate-700 mb-1">వివరాలు / ఆఫర్ *</label>
-                    <textarea id="adDescInput" required rows="2" maxlength="300" placeholder="ప్రకటన వివరాలు & ఫోన్ నంబర్..." class="w-full px-3 py-2 rounded-xl border border-pink-200"></textarea>
+                    <label class="block font-extrabold text-slate-700 mb-1">ప్రకటన శీర్షిక *</label>
+                    <input type="text" id="adTitleInput" required maxlength="100" placeholder="ఉదా: శ్రీ లక్ష్మీ జ్యువెలర్స్ - ప్రత్యేక ఆఫర్!" class="w-full px-3 py-2 rounded-xl border border-pink-200 font-bold">
+                </div>
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">వివరాలు *</label>
+                    <textarea id="adDescInput" rows="2" required maxlength="250" placeholder="ప్రకటన సమాచారం..." class="w-full px-3 py-2 rounded-xl border border-pink-200"></textarea>
                 </div>
                 <div>
                     <label class="block font-extrabold text-slate-700 mb-1">లింక్ / ఫోన్ (ఐచ్ఛికం)</label>
-                    <input type="text" id="adLinkInput" maxlength="250" placeholder="https://... లేదా tel:+91..." class="w-full px-3 py-2 rounded-xl border border-pink-200">
+                    <input type="url" id="adLinkInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-pink-200">
                 </div>
                 <div>
                     <label class="block font-extrabold text-slate-700 mb-1">బ్యానర్ ఫోటో (ఐచ్ఛికం)</label>
-                    <input type="file" id="adImageInput" accept="image/*" onchange="handleAdImageSelect(event)" class="w-full text-xs">
+                    <input type="file" accept="image/*" onchange="handleAdImageSelect(event)" class="w-full text-[11px]">
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-black text-sm">ప్రకటన పబ్లిష్ చేయండి</button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-black text-sm">📢 ప్రకటన సేవ్ చేయండి</button>
             </form>
         </div>
     </div>
 
-    <!-- App Install & Direct Link Modal -->
+    <!-- App Install & Play Store Modal -->
     <div id="appInstallModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-pink-200 space-y-3.5">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <div class="w-9 h-9 rounded-xl bg-zinc-950 border-2 border-amber-400 flex flex-col items-center justify-center">
-                        <span class="text-[10px] font-black text-amber-400 leading-none">TS</span>
+                    <div class="w-10 h-10 rounded-xl bg-zinc-950 border-2 border-amber-400 flex flex-col items-center justify-center">
+                        <span class="text-[11px] font-black text-amber-400 leading-none">TS</span>
                         <span class="text-[8px] font-extrabold text-white leading-tight">LIVE</span>
                     </div>
                     <div>
-                        <h3 class="text-sm font-black text-slate-900">తెలంగాణ Spotlight App</h3>
-                        <p class="text-[11px] text-slate-500">హోమ్ స్క్రీన్‌కు యాడ్ చేసుకోండి & షేర్ చేయండి</p>
+                        <h3 class="text-sm font-black text-slate-900">తెలంగాణ Spotlight Official App</h3>
+                        <p class="text-[11px] text-slate-500">Google Play Store & Direct App Install</p>
                     </div>
                 </div>
                 <button onclick="closeAppInstallModal()" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
             </div>
-            <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200 text-xs space-y-1.5 text-slate-700">
-                <p class="font-extrabold text-pink-900">📲 మొబైల్‌లో యాప్‌లా వాడటానికి:</p>
-                <p>1. బ్రౌజర్ పైన కుడివైపు ఉన్న <b>⋮ (3 చుక్కలు)</b> నొక్కండి.</p>
-                <p>2. <b>"Add to Home screen"</b> లేదా <b>"Install app"</b> ఎంచుకోండి.</p>
+
+            <!-- Google Play Store Install Card -->
+            <div class="p-3.5 rounded-2xl bg-zinc-950 text-white border border-amber-400/40 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-lg">▶️</div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-extrabold">GET IT ON</p>
+                            <h4 class="text-sm font-black text-white leading-tight">Google Play Store</h4>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">★ 4.9 • Free</span>
+                </div>
+                <button onclick="handlePlayStoreInstallClick()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-zinc-950 font-black text-xs shadow-lg flex items-center justify-center gap-2 transition active:scale-98">
+                    <span>▶️</span>
+                    <span id="playStoreBtnLabel">Google Play Store లో ఇన్‌స్టాల్ చేయండి</span>
+                </button>
+                <button id="directPwaInstallBtn" onclick="triggerDirectAppInstall()" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-98">
+                    <span>📲</span>
+                    <span>నేరుగా మొబైల్ హోమ్ స్క్రీన్‌కు Install చేయండి</span>
+                </button>
             </div>
+
+            <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200 text-xs space-y-1 text-slate-700">
+                <p class="font-extrabold text-pink-900">💡 మాన్యువల్ ఇన్‌స్టాల్ సూచన:</p>
+                <p>బ్రౌజర్ పైన కుడివైపు ఉన్న <b>⋮ (3 చుక్కలు)</b> నొక్కి <b>"Install app"</b> లేదా <b>"Add to Home screen"</b> ఎంచుకోండి.</p>
+            </div>
+
             <div class="space-y-1.5">
                 <label class="text-[11px] font-extrabold text-slate-600">🔗 మన న్యూస్ ఛానెల్ డైరెక్ట్ లింక్:</label>
                 <div class="flex items-center gap-1.5">
@@ -399,6 +456,19 @@
                     <button onclick="copyAppDirectLink()" class="px-3 py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shrink-0">కాపీ</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Admin Play Store URL Configuration Modal -->
+    <div id="playStoreSettingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-pink-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-slate-900">▶️ Play Store App లింక్ సెట్టింగ్</h3>
+                <button onclick="closePlayStoreSettingsModal()" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
+            </div>
+            <p class="text-xs text-slate-600">మీ యాప్ Google Play Store లో పబ్లిష్ అయిన తర్వాత ఆ Play Store లింక్ ఇక్కడ సేవ్ చేస్తే యూజర్లు నేరుగా Play Store నుండి ఇన్‌స్టాల్ చేసుకుంటారు.</p>
+            <input type="url" id="playStoreUrlInput" placeholder="https://play.google.com/store/apps/details?id=..." class="w-full px-3 py-2.5 rounded-xl border border-pink-300 text-xs font-bold focus:outline-none focus:border-pink-600">
+            <button onclick="savePlayStoreUrl()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs">💾 Play Store లింక్ సేవ్ చేయండి</button>
         </div>
     </div>
 
@@ -548,6 +618,7 @@
             ads: [],
             deletedIds: [],
             userReactions: {},
+            playStoreUrl: "",
             selectedDistrict: "అన్నీ",
             selectedMandal: "అన్నీ",
             selectedCategory: "అన్నీ",
@@ -559,9 +630,15 @@
         let pendingMediaData = "";
         let pendingMediaType = "";
         let pendingAdImage = "";
+        let deferredInstallPrompt = null;
         let adminFailedAttempts = 0;
         let adminLockUntil = 0;
         const viewedInSession = new Set();
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
 
         function openVaultDB() {
             return new Promise((resolve) => {
@@ -574,7 +651,7 @@
                             db.createObjectStore(STORE_NAME);
                         }
                     };
-                    req.onsuccess = (e) => resolve(e.target.result);
+                    req.onsuccess = () => resolve(req.result);
                     req.onerror = () => resolve(null);
                 } catch {
                     resolve(null);
@@ -620,6 +697,7 @@
                 const litePayload = {
                     deletedIds: payload.deletedIds || [],
                     ads: payload.ads || [],
+                    playStoreUrl: payload.playStoreUrl || "",
                     articles: (payload.articles || []).map(a => ({
                         ...a,
                         mediaData: (a.mediaData && a.mediaData.length < 120000) ? a.mediaData : ""
@@ -637,6 +715,7 @@
                 articles: state.articles,
                 ads: state.ads,
                 deletedIds: Array.from(deletedSet),
+                playStoreUrl: state.playStoreUrl || "",
                 updatedAt: Date.now()
             };
 
@@ -725,6 +804,7 @@
                 }
             });
             state.ads = Array.from(adMap.values());
+            state.playStoreUrl = idbData?.playStoreUrl || lsData?.playStoreUrl || wnData?.playStoreUrl || "";
 
             await saveAllVaultLayers();
         }
@@ -980,25 +1060,93 @@
         }
 
         function buildAdBannerHTML() {
-            if (!state.ads || state.ads.length === 0) return "";
-            const ad = state.ads[Math.floor(Math.random() * state.ads.length)];
+            const newsAds = (state.ads || []).filter(ad => !ad.slot || ad.slot === "news_bottom" || ad.slot === "feed");
+            if (newsAds.length === 0) {
+                return `
+                    <div class="mt-2 pt-2 border-t border-dashed border-amber-300/80">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 via-yellow-50 to-pink-50 border border-amber-200/90 flex items-center justify-between gap-2 text-[11px]">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="px-1.5 py-0.5 rounded bg-amber-400 text-zinc-950 text-[9px] font-black shrink-0">AD SPACE</span>
+                                <span class="font-bold text-slate-700 truncate">📢 మీ వ్యాపార ప్రకటనల కోసం సంప్రదించండి • తెలంగాణ Spotlight</span>
+                            </div>
+                            <button onclick="openAppInstallModal()" class="px-2 py-0.5 rounded-lg bg-zinc-900 text-amber-300 text-[10px] font-extrabold shrink-0">▶️ App</button>
+                        </div>
+                    </div>
+                `;
+            }
+            const ad = newsAds[Math.floor(Math.random() * newsAds.length)];
             const safeImg = sanitizeMediaDataUrl(ad.image);
             const safeUrl = sanitizeSafeUrl(ad.link);
             return `
-                <div class="my-2.5 p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-pink-50 border border-amber-300 shadow-xs">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400 text-zinc-950">📢 ప్రకటన / Sponsored</span>
-                        ${state.isAdmin ? `<button onclick="deleteAd('${escapeHTML(ad.id)}')" class="text-[10px] font-bold text-rose-600">🗑️ తొలగించు</button>` : ''}
+                <div class="mt-2 p-2.5 rounded-xl bg-gradient-to-r from-amber-50 to-pink-50 border border-amber-300 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            ${safeImg ? `<img src="${safeImg}" alt="Ad" class="w-10 h-10 rounded-lg object-cover border border-amber-200 shrink-0">` : ''}
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 shrink-0">📢 AD</span>
+                                    <h4 class="text-xs font-black text-slate-900 truncate">${escapeHTML(ad.title)}</h4>
+                                </div>
+                                <p class="text-[11px] text-slate-700 truncate">${escapeHTML(ad.desc)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-amber-300 text-[10px] font-extrabold">చూడండి ↗</a>` : ''}
+                            ${state.isAdmin ? `<button onclick="deleteAd('${escapeHTML(ad.id)}')" class="text-[11px] font-bold text-rose-600 px-1">🗑️</button>` : ''}
+                        </div>
                     </div>
-                    ${safeImg ? `<img src="${safeImg}" alt="Ad" class="w-full max-h-36 object-cover rounded-xl mb-1.5 border border-amber-200">` : ''}
-                    <h4 class="text-xs font-black text-slate-900">${escapeHTML(ad.title)}</h4>
-                    <p class="text-[11px] text-slate-700 mt-0.5">${escapeHTML(ad.desc)}</p>
-                    ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 px-3 py-1 rounded-lg bg-zinc-900 text-amber-300 text-[10px] font-extrabold">వివరాలు చూడండి ↗</a>` : ''}
                 </div>
             `;
         }
 
+        function renderFutureAdBars() {
+            const topBar = document.getElementById("topFutureAdBar");
+            const topAd = (state.ads || []).find(a => a.slot === "top_bar");
+            if (topAd) {
+                topBar.classList.remove("hidden");
+                document.getElementById("topAdBarText").textContent = `${topAd.title} — ${topAd.desc}`;
+                const topCta = document.getElementById("topAdBarCta");
+                const safeTopUrl = sanitizeSafeUrl(topAd.link);
+                if (safeTopUrl) {
+                    topCta.href = safeTopUrl;
+                    topCta.classList.remove("hidden");
+                } else {
+                    topCta.classList.add("hidden");
+                }
+            } else {
+                topBar.classList.add("hidden");
+            }
+
+            const bottomBar = document.getElementById("bottomFutureAdBar");
+            const bottomAd = (state.ads || []).find(a => a.slot === "bottom_bar");
+            if (bottomAd) {
+                bottomBar.classList.remove("hidden");
+                document.getElementById("bottomAdBarTitle").textContent = bottomAd.title;
+                document.getElementById("bottomAdBarDesc").textContent = bottomAd.desc;
+                const bImg = document.getElementById("bottomAdBarImg");
+                const safeImg = sanitizeMediaDataUrl(bottomAd.image);
+                if (safeImg) {
+                    bImg.src = safeImg;
+                    bImg.classList.remove("hidden");
+                } else {
+                    bImg.classList.add("hidden");
+                }
+                const bCta = document.getElementById("bottomAdBarCta");
+                const safeBottomUrl = sanitizeSafeUrl(bottomAd.link);
+                if (safeBottomUrl) {
+                    bCta.href = safeBottomUrl;
+                    bCta.classList.remove("hidden");
+                } else {
+                    bCta.classList.add("hidden");
+                }
+            } else {
+                bottomBar.classList.add("hidden");
+            }
+            syncFlipDeckViewportHeight();
+        }
+
         function renderNewsFeed() {
+            renderFutureAdBars();
             const articles = getFilteredArticles();
             const pendingCount = state.articles.filter(a => a.status === "pending").length;
             const pendingBadge = document.getElementById("pendingCountBadge");
@@ -1034,7 +1182,6 @@
 
                 flipDeck.innerHTML = articles.map((article, idx) => {
                     const paragraphs = escapeHTML(article.content || "").split(/\n+/).map(p => `<p class="mb-2.5">${p}</p>`).join("");
-                    const inlineAd = (state.ads.length > 0 && idx > 0 && idx % 3 === 0) ? buildAdBannerHTML() : "";
                     return `
                         <article data-index="${idx}" data-article-id="${escapeHTML(article.id)}" class="flip-slide p-1">
                             <div class="bg-white rounded-2xl border border-pink-200 shadow-sm flex-1 flex flex-col justify-between overflow-hidden">
@@ -1043,11 +1190,11 @@
                                     ${buildMediaHTML(article, true)}
                                     <h2 class="newspaper-headline mb-2.5">${escapeHTML(article.title)}</h2>
                                     <div class="newspaper-body">${paragraphs}</div>
-                                    ${inlineAd}
                                     ${buildAdminControlsHTML(article)}
                                 </div>
-                                <div class="px-3 pb-0.5 shrink-0">
+                                <div class="px-3 pb-1 shrink-0">
                                     ${buildInlineEngagementHTML(article)}
+                                    ${buildAdBannerHTML()}
                                 </div>
                             </div>
                         </article>
@@ -1070,11 +1217,9 @@
                 flipWrapper.classList.add("hidden");
                 listContainer.classList.remove("hidden");
 
-                listContainer.innerHTML = articles.map((article, idx) => {
+                listContainer.innerHTML = articles.map((article) => {
                     const paragraphs = escapeHTML(article.content || "").split(/\n+/).map(p => `<p class="mb-2.5">${p}</p>`).join("");
-                    const adBlock = (idx > 0 && idx % 3 === 0) ? buildAdBannerHTML() : "";
                     return `
-                        ${adBlock}
                         <article class="bg-white rounded-2xl border border-pink-200 shadow-sm p-3.5 overflow-hidden">
                             ${buildArticleTagsHTML(article)}
                             ${buildMediaHTML(article, false)}
@@ -1082,6 +1227,7 @@
                             <div class="newspaper-body">${paragraphs}</div>
                             ${buildAdminControlsHTML(article)}
                             ${buildInlineEngagementHTML(article)}
+                            ${buildAdBannerHTML()}
                         </article>
                     `;
                 }).join("");
@@ -1704,6 +1850,7 @@
         async function handleAddAdSubmit(event) {
             event.preventDefault();
             if (!state.isAdmin) return;
+            const slot = document.getElementById("adSlotSelect")?.value || "feed";
             const title = document.getElementById("adTitleInput").value.trim();
             const desc = document.getElementById("adDescInput").value.trim();
             const link = document.getElementById("adLinkInput").value.trim();
@@ -1711,6 +1858,7 @@
 
             state.ads.unshift({
                 id: "ad_" + Date.now(),
+                slot,
                 title,
                 desc,
                 link,
@@ -1788,15 +1936,62 @@
         }
 
         // ==========================================
-        // 10. APP INSTALL MODAL & TOAST
+        // 10. APP INSTALL, PLAY STORE & TOAST
         // ==========================================
         function openAppInstallModal() {
             document.getElementById("appShareUrlInput").value = window.location.href.split("#")[0];
+            const btnLabel = document.getElementById("playStoreBtnLabel");
+            if (btnLabel) {
+                btnLabel.textContent = state.playStoreUrl
+                    ? "Google Play Store లో ఓపెన్ & ఇన్‌స్టాల్ చేయండి"
+                    : "Play Store / డైరెక్ట్ యాప్ ఇన్‌స్టాల్";
+            }
             document.getElementById("appInstallModal").classList.remove("hidden");
         }
 
         function closeAppInstallModal() {
             document.getElementById("appInstallModal").classList.add("hidden");
+        }
+
+        function openPlayStoreSettingsModal() {
+            if (!state.isAdmin) return;
+            document.getElementById("playStoreUrlInput").value = state.playStoreUrl || "";
+            document.getElementById("playStoreSettingsModal").classList.remove("hidden");
+        }
+
+        function closePlayStoreSettingsModal() {
+            document.getElementById("playStoreSettingsModal").classList.add("hidden");
+        }
+
+        async function savePlayStoreUrl() {
+            if (!state.isAdmin) return;
+            const raw = document.getElementById("playStoreUrlInput").value.trim();
+            state.playStoreUrl = raw ? sanitizeSafeUrl(raw) : "";
+            await saveAllVaultLayers();
+            closePlayStoreSettingsModal();
+            showToast("▶️ Play Store లింక్ సేవ్ అయింది!");
+        }
+
+        async function handlePlayStoreInstallClick() {
+            if (state.playStoreUrl) {
+                window.open(state.playStoreUrl, "_blank", "noopener,noreferrer");
+                return;
+            }
+            await triggerDirectAppInstall();
+        }
+
+        async function triggerDirectAppInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (choice && choice.outcome === "accepted") {
+                    showToast("✅ తెలంగాణ Spotlight యాప్ ఇన్‌స్టాల్ అవుతోంది!");
+                    closeAppInstallModal();
+                }
+                return;
+            }
+            showToast("📲 బ్రౌజర్ మెనూ (⋮) నొక్కి 'Install App / Add to Home Screen' ఎంచుకోండి!");
         }
 
         async function copyAppDirectLink() {
@@ -1824,18 +2019,30 @@
         // ==========================================
         // 11. BOOTSTRAP APPLICATION
         // ==========================================
-        window.addEventListener("DOMContentLoaded", async () => {
-            await loadAllVaultLayers();
-            initFiltersUI();
-            renderNewsFeed();
-            syncFlipDeckViewportHeight();
+        // 11. BOOTSTRAP APPLICATION (ERROR-SAFE)
+        // ==========================================
+        window.addEventListener("error", (e) => {
+            console.warn("Recovered runtime error:", e.message);
+        });
 
-            const topChrome = document.getElementById("topChromeWrapper");
-            if (topChrome && typeof ResizeObserver !== "undefined") {
-                const ro = new ResizeObserver(() => syncFlipDeckViewportHeight());
-                ro.observe(topChrome);
+        window.addEventListener("DOMContentLoaded", async () => {
+            try {
+                await loadAllVaultLayers();
+                initFiltersUI();
+                renderNewsFeed();
+                syncFlipDeckViewportHeight();
+
+                const topChrome = document.getElementById("topChromeWrapper");
+                if (topChrome && typeof ResizeObserver !== "undefined") {
+                    const ro = new ResizeObserver(() => syncFlipDeckViewportHeight());
+                    ro.observe(topChrome);
+                }
+                window.addEventListener("resize", syncFlipDeckViewportHeight);
+            } catch (err) {
+                console.error("Initialization safeguard triggered:", err);
+                initFiltersUI();
+                renderNewsFeed();
             }
-            window.addEventListener("resize", syncFlipDeckViewportHeight);
         });
     </script>
 </body>
