@@ -337,10 +337,6 @@
                     <textarea id="formContent" rows="5" required maxlength="4000" placeholder="వార్త పూర్తి సమాచారం ఇక్కడ రాయండి..." class="w-full px-3 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
                 </div>
 
-                <!-- Photo / Video Upload + URL Option -->
-                <div class="p-3 rounded-2xl bg-pink-50/70 border border-pink-200 space-y-2">
-                    <label class="block font-extrabold text-pink-950">📷 ఫోటో లేదా 🎥 వీడియో జతచేయండి</label>
-                    <input type="file" id="formMediaInput" accept="image/*,video/*" onchange="handleMediaFileSelect(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-600 file:text-white hover:file:bg-pink-700">
                 <!-- Photo / Video Upload -->
                 <div class="p-3 rounded-2xl bg-pink-50/70 border border-pink-200 space-y-2">
                     <label class="block font-extrabold text-pink-950">📷 ఫోటో లేదా 🎥 వీడియో అప్‌లోడ్ చేయండి (ఐచ్ఛికం)</label>
@@ -1561,6 +1557,22 @@
             ctx.fillStyle = "#fce7f3";
             ctx.font = "700 20px 'Noto Sans Telugu', sans-serif";
             ctx.fillText("33 జిల్లాల లోకల్ వార్తలు • దినపత్రిక ఎడిషన్", pad + 106, 106);
+
+            // Right Side: Telugu Date & Day of the Week
+            const shareDateObj = article.timestamp ? new Date(article.timestamp) : new Date();
+            const teluguMonths = ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"];
+            const teluguDays = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"];
+            const formattedDateStr = `${String(shareDateObj.getDate()).padStart(2, "0")} ${teluguMonths[shareDateObj.getMonth()]} ${shareDateObj.getFullYear()}`;
+            const formattedDayStr = teluguDays[shareDateObj.getDay()];
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#fde68a";
+            ctx.font = "900 22px 'Noto Sans Telugu', sans-serif";
+            ctx.fillText(`📅 ${formattedDateStr}`, width - pad, 66);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 21px 'Noto Sans Telugu', sans-serif";
+            ctx.fillText(formattedDayStr, width - pad, 102);
+            ctx.textAlign = "left";
 
             let y = headerH + 34;
 
