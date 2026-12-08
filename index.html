@@ -23,7 +23,6 @@
             --pill-active-bg: #db2777;
             --pill-active-text: #ffffff;
             --card-border: #fbcfe8;
-            --dynamic-top-offset: 162px;
         }
         * {
             -webkit-tap-highlight-color: transparent;
@@ -90,23 +89,6 @@
                 line-height: 1.78;
             }
         }
-        .flip-deck {
-            height: calc(100dvh - var(--dynamic-top-offset) - 52px);
-            min-height: 410px;
-            max-height: 820px;
-            overflow-y: auto;
-            scroll-snap-type: y mandatory;
-            scroll-behavior: smooth;
-            overscroll-behavior-y: contain;
-        }
-        .flip-slide {
-            height: 100%;
-            min-height: 100%;
-            scroll-snap-align: start;
-            scroll-snap-stop: always;
-            display: flex;
-            flex-direction: column;
-        }
         .toast-enter {
             animation: toastSlideUp 0.25s ease-out forwards;
         }
@@ -141,10 +123,6 @@
                     <button onclick="openAppInstallModal()" title="యాప్ ఇన్‌స్టాల్ & Play Store" class="px-2 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-[11px] font-extrabold shadow flex items-center gap-1 transition active:scale-95">
                         <span>▶️</span>
                         <span class="hidden sm:inline">Install App</span>
-                    </button>
-                    <button id="viewModeToggleBtn" onclick="toggleViewMode()" title="పేజీలు / లిస్ట్ వ్యూ మార్చండి" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold border border-white/20 flex items-center gap-1 transition active:scale-95">
-                        <span id="viewModeIcon">📖</span>
-                        <span id="viewModeLabel" class="hidden sm:inline">పేజీలు</span>
                     </button>
                     <button id="adminHeaderBtn" onclick="handleAdminButtonClick()" class="relative px-2.5 py-1.5 rounded-lg bg-zinc-900/90 hover:bg-zinc-900 text-amber-300 text-[11px] font-extrabold border border-amber-400/30 flex items-center gap-1 transition active:scale-95">
                         <span>🛡️</span>
@@ -224,27 +202,15 @@
     </section>
 
     <!-- Main News Feed Area -->
-    <main class="max-w-3xl mx-auto px-2.5 sm:px-3 pt-2 relative">
+    <main class="max-w-3xl mx-auto px-2.5 sm:px-3 pt-2.5 relative">
         <!-- Active Filter Indicator -->
         <div id="activeFilterBanner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-pink-100 border border-pink-300 flex items-center justify-between text-xs">
             <span id="activeFilterText" class="font-bold text-pink-950 truncate"></span>
             <button onclick="resetAllFilters()" class="text-[11px] font-extrabold text-pink-700 underline shrink-0 ml-2">అన్ని వార్తలు చూపు</button>
         </div>
 
-        <!-- Single-Page Flip Deck View -->
-        <div id="flipModeWrapper" class="relative">
-            <div id="flipDeckContainer" class="flip-deck no-scrollbar rounded-2xl"></div>
-
-            <!-- Compact Smart Vertical Nav Buttons -->
-            <div id="smartFlipControls" class="fixed right-2.5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1.5 bg-white/95 backdrop-blur border border-pink-200 p-1 rounded-full shadow-md">
-                <button onclick="navigateFlipSlide(-1)" title="పై వార్త" class="w-7 h-7 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-black flex items-center justify-center shadow-xs active:scale-90 transition">▲</button>
-                <span id="flipPageCounter" class="text-[9px] font-black text-pink-900 px-1 leading-none">1/1</span>
-                <button onclick="navigateFlipSlide(1)" title="తర్వాతి వార్త" class="w-7 h-7 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-black flex items-center justify-center shadow-xs active:scale-90 transition">▼</button>
-            </div>
-        </div>
-
-        <!-- Standard Scroll List View -->
-        <div id="listModeContainer" class="hidden space-y-3 pb-10"></div>
+        <!-- Clean Vertical News Feed Container -->
+        <div id="newsFeedContainer" class="space-y-3.5 pb-10"></div>
 
         <!-- Future Bottom Sticky/Footer Ad Bar Slot -->
         <div id="bottomFutureAdBar" class="hidden mt-2 mb-12 bg-white border border-amber-300 rounded-2xl p-2.5 shadow-sm">
@@ -671,9 +637,7 @@
             selectedMandal: "అన్నీ",
             selectedCategory: "అన్నీ",
             showPendingOnly: false,
-            viewMode: "flip",
-            isAdmin: false,
-            activeFlipIndex: 0
+            isAdmin: false
         };
 
         let pendingMediaData = "";
@@ -875,16 +839,8 @@
         }
 
         // ==========================================
-        // 4. UI FILTERS, VIEWPORT CALIBRATION & NAV
+        // 4. UI FILTERS & NAVIGATION
         // ==========================================
-        function syncFlipDeckViewportHeight() {
-            const topChrome = document.getElementById("topChromeWrapper");
-            if (topChrome) {
-                const h = Math.ceil(topChrome.getBoundingClientRect().height);
-                document.documentElement.style.setProperty("--dynamic-top-offset", `${h}px`);
-            }
-        }
-
         function initFiltersUI() {
             const dStrip = document.getElementById("districtsStrip");
             const allDistBtn = `<button onclick="selectDistrict('అన్నీ')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 transition ${state.selectedDistrict === 'అన్నీ' ? 'bg-pink-600 text-white shadow-xs' : 'bg-pink-100 text-pink-900 hover:bg-pink-200'}">అన్ని జిల్లాలు</button>`;
@@ -935,28 +891,23 @@
             } else {
                 banner.classList.add("hidden");
             }
-
-            syncFlipDeckViewportHeight();
         }
 
         function selectDistrict(district) {
             state.selectedDistrict = district;
             state.selectedMandal = "అన్నీ";
-            state.activeFlipIndex = 0;
             initFiltersUI();
             renderNewsFeed();
         }
 
         function selectMandal(mandal) {
             state.selectedMandal = mandal;
-            state.activeFlipIndex = 0;
             initFiltersUI();
             renderNewsFeed();
         }
 
         function selectCategory(category) {
             state.selectedCategory = category;
-            state.activeFlipIndex = 0;
             initFiltersUI();
             renderNewsFeed();
         }
@@ -964,7 +915,6 @@
         function togglePendingOnlyFilter() {
             if (!state.isAdmin) return;
             state.showPendingOnly = !state.showPendingOnly;
-            state.activeFlipIndex = 0;
             initFiltersUI();
             renderNewsFeed();
         }
@@ -974,20 +924,12 @@
             state.selectedMandal = "అన్నీ";
             state.selectedCategory = "అన్నీ";
             state.showPendingOnly = false;
-            state.activeFlipIndex = 0;
             initFiltersUI();
             renderNewsFeed();
         }
 
-        function toggleViewMode() {
-            state.viewMode = state.viewMode === "flip" ? "list" : "flip";
-            document.getElementById("viewModeIcon").textContent = state.viewMode === "flip" ? "📖" : "📰";
-            document.getElementById("viewModeLabel").textContent = state.viewMode === "flip" ? "పేజీలు" : "లిస్ట్";
-            renderNewsFeed();
-        }
-
         // ==========================================
-        // 5. FEED RENDERING (SINGLE-PAGE & LIST)
+        // 5. FEED RENDERING
         // ==========================================
         function getFilteredArticles() {
             const deletedSet = new Set(state.deletedIds.map(String));
@@ -1060,10 +1002,9 @@
             return `<div class="flex flex-wrap items-center gap-1.5 mb-2">${tags.join("")}</div>`;
         }
 
-        function buildMediaHTML(article, isFlip = false) {
+        function buildMediaHTML(article) {
             const safeMedia = sanitizeMediaDataUrl(article.mediaData);
             if (!safeMedia) return "";
-            const maxH = isFlip ? "max-h-56 sm:max-h-68" : "max-h-72 sm:max-h-96";
             const ytEmbed = extractYouTubeEmbedUrl(safeMedia);
 
             if (ytEmbed) {
@@ -1076,13 +1017,13 @@
             if (isVideoArticle(article)) {
                 return `
                     <div class="mb-2.5 rounded-2xl overflow-hidden bg-black border border-pink-200 relative">
-                        <video src="${safeMedia}" controls playsinline preload="metadata" class="w-full ${maxH} object-contain mx-auto"></video>
+                        <video src="${safeMedia}" controls playsinline preload="metadata" class="w-full max-h-72 sm:max-h-96 object-contain mx-auto"></video>
                     </div>`;
             }
 
             return `
                 <div class="mb-2.5 rounded-2xl overflow-hidden bg-slate-100 border border-pink-200">
-                    <img src="${safeMedia}" alt="${escapeHTML(article.title)}" loading="lazy" class="w-full ${maxH} object-cover">
+                    <img src="${safeMedia}" alt="${escapeHTML(article.title)}" loading="lazy" class="w-full max-h-72 sm:max-h-96 object-cover">
                 </div>`;
         }
 
@@ -1102,7 +1043,7 @@
                 `).join("");
 
             return `
-                <div class="mt-2 pt-2 border-t border-pink-200/80 space-y-2 bg-pink-50/50 -mx-3 px-3 py-2 rounded-b-2xl">
+                <div class="mt-2 pt-2 border-t border-pink-200/80 space-y-2 bg-pink-50/50 -mx-3.5 px-3.5 py-2.5 rounded-b-2xl">
                     <div class="flex items-center justify-between text-[11px] text-slate-600 font-bold">
                         <span class="truncate">✍️ ${escapeHTML(article.reporter || "విలేకరి")} • 🕒 ${formatRelativeTime(article.timestamp)}</span>
                         <span class="shrink-0 text-pink-900 font-extrabold">👁️ ${Number(article.views || 0)} వ్యూస్ • 📤 ${Number(article.shares || 0)} షేర్స్</span>
@@ -1164,7 +1105,7 @@
             const newsAds = (state.ads || []).filter(ad => !ad.slot || ad.slot === "news_bottom" || ad.slot === "feed");
             if (newsAds.length === 0) {
                 return `
-                    <div class="mt-2 pt-2 border-t border-dashed border-amber-300/80">
+                    <div class="mt-2.5 pt-2 border-t border-dashed border-amber-300/80">
                         <div class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 via-yellow-50 to-pink-50 border border-amber-200/90 flex items-center justify-between gap-2 text-[11px]">
                             <div class="flex items-center gap-1.5 min-w-0">
                                 <span class="px-1.5 py-0.5 rounded bg-amber-400 text-zinc-950 text-[9px] font-black shrink-0">AD SPACE</span>
@@ -1179,7 +1120,7 @@
             const safeImg = sanitizeMediaDataUrl(ad.image);
             const safeUrl = sanitizeSafeUrl(ad.link);
             return `
-                <div class="mt-2 p-2.5 rounded-xl bg-gradient-to-r from-amber-50 to-pink-50 border border-amber-300 shadow-2xs">
+                <div class="mt-2.5 p-2.5 rounded-xl bg-gradient-to-r from-amber-50 to-pink-50 border border-amber-300 shadow-2xs">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             ${safeImg ? `<img src="${safeImg}" alt="Ad" class="w-10 h-10 rounded-lg object-cover border border-amber-200 shrink-0">` : ''}
@@ -1243,7 +1184,6 @@
             } else {
                 bottomBar.classList.add("hidden");
             }
-            syncFlipDeckViewportHeight();
         }
 
         function renderNewsFeed() {
@@ -1273,12 +1213,10 @@
                 document.getElementById("breakingTickerText").textContent = breakingItems.map(b => `⚡ ${b.title}`).join("   •   ");
             }
 
-            const flipWrapper = document.getElementById("flipModeWrapper");
-            const flipDeck = document.getElementById("flipDeckContainer");
-            const listContainer = document.getElementById("listModeContainer");
+            const feedContainer = document.getElementById("newsFeedContainer");
 
             if (articles.length === 0) {
-                const emptyHTML = `
+                feedContainer.innerHTML = `
                     <div class="bg-white rounded-3xl p-8 text-center border border-pink-200 shadow-xs space-y-3 my-4">
                         <div class="text-4xl">📰</div>
                         <h3 class="text-base font-black text-slate-800">ఈ విభాగంలో ప్రస్తుతం వార్తలు లేవు</h3>
@@ -1286,89 +1224,25 @@
                         <button onclick="openNewsFormModal()" class="px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-extrabold">+ వార్త రాయండి</button>
                     </div>
                 `;
-                flipWrapper.classList.add("hidden");
-                listContainer.classList.remove("hidden");
-                listContainer.innerHTML = emptyHTML;
                 return;
             }
 
-            if (state.viewMode === "flip") {
-                flipWrapper.classList.remove("hidden");
-                listContainer.classList.add("hidden");
+            feedContainer.innerHTML = articles.map((article) => {
+                const paragraphs = escapeHTML(article.content || "").split(/\n+/).map(p => `<p class="mb-2.5">${p}</p>`).join("");
+                return `
+                    <article class="bg-white rounded-2xl border border-pink-200 shadow-sm p-3.5 overflow-hidden">
+                        ${buildArticleTagsHTML(article)}
+                        ${buildMediaHTML(article)}
+                        <h2 class="newspaper-headline mb-2.5">${escapeHTML(article.title)}</h2>
+                        <div class="newspaper-body">${paragraphs}</div>
+                        ${buildAdminControlsHTML(article)}
+                        ${buildInlineEngagementHTML(article)}
+                        ${buildAdBannerHTML()}
+                    </article>
+                `;
+            }).join("");
 
-                flipDeck.innerHTML = articles.map((article, idx) => {
-                    const paragraphs = escapeHTML(article.content || "").split(/\n+/).map(p => `<p class="mb-2.5">${p}</p>`).join("");
-                    return `
-                        <article data-index="${idx}" data-article-id="${escapeHTML(article.id)}" class="flip-slide p-1">
-                            <div class="bg-white rounded-2xl border border-pink-200 shadow-sm flex-1 flex flex-col justify-between overflow-hidden">
-                                <div class="p-3 overflow-y-auto flex-1">
-                                    ${buildArticleTagsHTML(article)}
-                                    ${buildMediaHTML(article, true)}
-                                    <h2 class="newspaper-headline mb-2.5">${escapeHTML(article.title)}</h2>
-                                    <div class="newspaper-body">${paragraphs}</div>
-                                    ${buildAdminControlsHTML(article)}
-                                </div>
-                                <div class="px-3 pb-1 shrink-0">
-                                    ${buildInlineEngagementHTML(article)}
-                                    ${buildAdBannerHTML()}
-                                </div>
-                            </div>
-                        </article>
-                    `;
-                }).join("");
-
-                updateFlipPageCounter(0, articles.length);
-                incrementArticleView(articles[0].id);
-
-                flipDeck.onscroll = () => {
-                    const slideH = flipDeck.clientHeight || 1;
-                    const currentIdx = Math.min(articles.length - 1, Math.max(0, Math.round(flipDeck.scrollTop / slideH)));
-                    if (currentIdx !== state.activeFlipIndex) {
-                        state.activeFlipIndex = currentIdx;
-                        updateFlipPageCounter(currentIdx, articles.length);
-                        incrementArticleView(articles[currentIdx].id);
-                    }
-                };
-            } else {
-                flipWrapper.classList.add("hidden");
-                listContainer.classList.remove("hidden");
-
-                listContainer.innerHTML = articles.map((article) => {
-                    const paragraphs = escapeHTML(article.content || "").split(/\n+/).map(p => `<p class="mb-2.5">${p}</p>`).join("");
-                    return `
-                        <article class="bg-white rounded-2xl border border-pink-200 shadow-sm p-3.5 overflow-hidden">
-                            ${buildArticleTagsHTML(article)}
-                            ${buildMediaHTML(article, false)}
-                            <h2 class="newspaper-headline mb-2.5">${escapeHTML(article.title)}</h2>
-                            <div class="newspaper-body">${paragraphs}</div>
-                            ${buildAdminControlsHTML(article)}
-                            ${buildInlineEngagementHTML(article)}
-                            ${buildAdBannerHTML()}
-                        </article>
-                    `;
-                }).join("");
-
-                articles.forEach(a => incrementArticleView(a.id));
-            }
-        }
-
-        function updateFlipPageCounter(index, total) {
-            const counter = document.getElementById("flipPageCounter");
-            if (counter) counter.textContent = `${index + 1}/${total}`;
-        }
-
-        function navigateFlipSlide(direction) {
-            const flipDeck = document.getElementById("flipDeckContainer");
-            const articles = getFilteredArticles();
-            if (!flipDeck || articles.length === 0) return;
-            const nextIdx = Math.min(articles.length - 1, Math.max(0, state.activeFlipIndex + direction));
-            state.activeFlipIndex = nextIdx;
-            flipDeck.scrollTo({
-                top: nextIdx * flipDeck.clientHeight,
-                behavior: "smooth"
-            });
-            updateFlipPageCounter(nextIdx, articles.length);
-            incrementArticleView(articles[nextIdx].id);
+            articles.forEach(a => incrementArticleView(a.id));
         }
 
         // ==========================================
@@ -1403,7 +1277,6 @@
             state.userReactions[articleId] = type;
             await saveAllVaultLayers();
             renderNewsFeed();
-            restoreFlipScrollPosition();
         }
 
         function toggleInlineCommentBox(articleId) {
@@ -1431,19 +1304,9 @@
             input.value = "";
             await saveAllVaultLayers();
             renderNewsFeed();
-            restoreFlipScrollPosition();
             const box = document.getElementById(`commentBox_${articleId}`);
             if (box) box.classList.remove("hidden");
             showToast("💬 మీ కామెంట్ జతచేయబడింది!");
-        }
-
-        function restoreFlipScrollPosition() {
-            if (state.viewMode === "flip") {
-                const flipDeck = document.getElementById("flipDeckContainer");
-                if (flipDeck) {
-                    flipDeck.scrollTop = state.activeFlipIndex * flipDeck.clientHeight;
-                }
-            }
         }
 
         // ==========================================
@@ -1638,7 +1501,6 @@
             article.shares = Number(article.shares || 0) + 1;
             await saveAllVaultLayers();
             renderNewsFeed();
-            restoreFlipScrollPosition();
 
             const appUrl = window.location.href.split("#")[0];
             const shareText = `📰 *తెలంగాణ Spotlight*\n\n*${article.title}*\n\n${article.content}\n\n🔗 మన న్యూస్ ఛానెల్ లింక్:\n${appUrl}`;
@@ -1888,7 +1750,6 @@
 
             await saveAllVaultLayers();
             closeNewsFormModal();
-            state.activeFlipIndex = 0;
             renderNewsFeed();
         }
 
@@ -1968,7 +1829,6 @@
                 state.deletedIds.push(idStr);
             }
             state.articles = state.articles.filter(a => String(a.id) !== idStr);
-            state.activeFlipIndex = 0;
             await saveAllVaultLayers();
             renderNewsFeed();
             showToast("🗑️ వార్త శాశ్వతంగా తొలగించబడింది!");
@@ -2011,6 +1871,10 @@
                 link,
                 image: pendingAdImage
             });
+            document.getElementById("adTitleInput").value = "";
+            document.getElementById("adDescInput").value = "";
+            document.getElementById("adLinkInput").value = "";
+            pendingAdImage = "";
             await saveAllVaultLayers();
             closeAdModal();
             renderNewsFeed();
@@ -2154,6 +2018,7 @@
         let toastTimer = null;
         function showToast(msg) {
             const el = document.getElementById("toastBanner");
+            if (!el) return;
             el.textContent = msg;
             el.classList.remove("hidden");
             el.classList.add("toast-enter");
@@ -2175,14 +2040,6 @@
                 await loadAllVaultLayers();
                 initFiltersUI();
                 renderNewsFeed();
-                syncFlipDeckViewportHeight();
-
-                const topChrome = document.getElementById("topChromeWrapper");
-                if (topChrome && typeof ResizeObserver !== "undefined") {
-                    const ro = new ResizeObserver(() => syncFlipDeckViewportHeight());
-                    ro.observe(topChrome);
-                }
-                window.addEventListener("resize", syncFlipDeckViewportHeight);
             } catch (err) {
                 console.error("Initialization safeguard triggered:", err);
                 initFiltersUI();
