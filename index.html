@@ -256,14 +256,14 @@
                 <!-- Trending News Toggle -->
                 <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer">
                     <div>
-                        <span class="font-black text-amber-950 block">🔥 ట్రెండింగ్ / రాష్ట్ర స్థాయి వార్త</span>
-                        <span class="text-[10px] text-amber-800">ఆన్ చేస్తే మండలం అవసరం లేకుండా జిల్లా/రాష్ట్ర స్థాయిలో వస్తుంది</span>
+                        <span class="font-black text-amber-950 block">🔥 రాష్ట్ర స్థాయి / ట్రెండింగ్ వార్త</span>
+                        <span class="text-[10px] text-amber-800">ఆన్ చేస్తే ఎలాంటి జిల్లా, మండలం అవసరం లేకుండా రాష్ట్ర స్థాయిలో పబ్లిష్ అవుతుంది</span>
                     </div>
                     <input type="checkbox" id="isTrendingCheckbox" onchange="toggleTrendingMandalVisibility()" class="w-4 h-4 accent-pink-600">
                 </label>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
+                <div id="formLocationGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div id="formDistrictContainer">
                         <label class="block font-extrabold text-slate-700 mb-1">జిల్లా ఎంచుకోండి *</label>
                         <select id="formDistrict" required onchange="populateFormMandals()" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-slate-800 focus:outline-none focus:border-pink-500"></select>
                     </div>
@@ -836,7 +836,7 @@
                 if (!article || deletedSet.has(String(article.id))) return false;
                 if (!state.isAdmin && article.status === "pending") return false;
 
-                if (state.selectedDistrict !== "అన్నీ") {
+                if (state.selectedDistrict !== "అన్నీ" && !article.isTrending) {
                     const selClean = state.selectedDistrict.split("(")[0].trim();
                     const artClean = (article.district || "").split("(")[0].trim();
                     if (artClean !== selClean) return false;
@@ -872,12 +872,12 @@
                 tags.push(`<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black border border-rose-200">#బ్రేకింగ్</span>`);
             }
             if (article.isTrending) {
-                tags.push(`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black border border-amber-300">#ట్రెండింగ్</span>`);
+                tags.push(`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black border border-amber-300">#రాష్ట్ర స్థాయి</span>`);
             }
             if (article.category) {
                 tags.push(`<span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[10px] font-extrabold border border-pink-200">#${escapeHTML(article.category)}</span>`);
             }
-            if (article.district) {
+            if (article.district && !article.isTrending) {
                 tags.push(`<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-extrabold border border-slate-200">#${escapeHTML(article.district)}</span>`);
             }
             if (article.mandal && !article.isTrending) {
@@ -1303,7 +1303,9 @@
             let y = headerH + 34;
 
             // District / Mandal / Category Strip
-            const locText = `📍 ${(article.district || "").split("(")[0].trim()}${article.mandal && !article.isTrending ? " • " + article.mandal : ""}  |  #${article.category || "వార్తలు"}`;
+            const locText = article.isTrending
+                ? `📍 తెలంగాణ రాష్ట్రం (రాష్ట్ర స్థాయి)  |  #${article.category || "వార్తలు"}`
+                : `📍 ${(article.district || "").split("(")[0].trim()}${article.mandal ? " • " + article.mandal : ""}  |  #${article.category || "వార్తలు"}`;
             ctx.fillStyle = "#9d174d";
             ctx.font = "800 22px 'Noto Sans Telugu', sans-serif";
             ctx.fillText(locText, pad, y);
@@ -1468,13 +1470,16 @@
 
         function toggleTrendingMandalVisibility() {
             const isTrending = document.getElementById("isTrendingCheckbox").checked;
-            const mandalBox = document.getElementById("formMandalContainer");
+            const locGrid = document.getElementById("formLocationGrid");
+            const distSel = document.getElementById("formDistrict");
             const mandalSel = document.getElementById("formMandal");
             if (isTrending) {
-                mandalBox.classList.add("hidden");
+                locGrid.classList.add("hidden");
+                distSel.removeAttribute("required");
                 mandalSel.removeAttribute("required");
             } else {
-                mandalBox.classList.remove("hidden");
+                locGrid.classList.remove("hidden");
+                distSel.setAttribute("required", "required");
                 mandalSel.setAttribute("required", "required");
             }
         }
@@ -1535,7 +1540,7 @@
             event.preventDefault();
             const editId = document.getElementById("editArticleId").value.trim();
             const isTrending = document.getElementById("isTrendingCheckbox").checked;
-            const district = document.getElementById("formDistrict").value;
+            const district = isTrending ? "" : document.getElementById("formDistrict").value;
             const mandal = isTrending ? "" : document.getElementById("formMandal").value;
             const category = document.getElementById("formCategory").value;
             const reporter = document.getElementById("formReporter").value.trim();
